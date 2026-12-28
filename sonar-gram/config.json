@@ -1,0 +1,18 @@
+{
+  "configVersion": 1,
+  "gameVersion": "1.2.7",
+  "messageBn": "",
+  "messageEn": "",
+  "wages": { "FIELD": 45, "FARM": 8, "MARKET": 35, "FISH": 30, "WOOD": 25 },
+  "cropGrowMultiplier": 1.0,
+  "cropPriceMultiplier": 1.0,
+  "seedCostMultiplier": 1.0,
+  "dailyRewardTokens": [5, 10, 15, 20, 25, 30, 50],
+  "questTokenReward": 25,
+  "achievementTokenReward": 10,
+  "festivalTokenReward": 15,
+  "canalCostPerTile": 100,
+  "bridgeCostTaka": 180,
+  "bridgeCostWood": 24,
+  "groceryDailyIncome": [24, 36, 48]
+}
