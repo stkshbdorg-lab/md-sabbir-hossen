@@ -140,17 +140,35 @@ class VillagePanels(private val works: VillageWorks) {
         marks.toggle(tile)
     }
 
-    internal fun drawMarks(c: Canvas, marks: BuildMarks, camX: Float, camY: Float, tilePx: Float) {
-        val kit = selected ?: return
-        if (kit == Kit.SELECT || !toolsVisible) return
+    var ghostProblem:String?=null
+        private set
+    private val reserved=IntArray(GameState.W*GameState.H)
+    private var pass=0
+    internal fun drawMarks(c:Canvas, marks:BuildMarks, camX:Float, camY:Float, tilePx:Float) {
+        ghostProblem=null
+        val kit=selected ?: return
+        if(kit==Kit.SELECT || !toolsVisible || marks.tiles.isEmpty()) return
+        val shape=kit.footprint
+        pass++
         for ((tx,ty) in marks.tiles) {
-            val sx = (tx - camX)*tilePx
-            val sy = (ty - camY)*tilePx
-            if (sx < -tilePx || sy < -tilePx || sx > width || sy > height) continue
-            val edge = tilePx - 4f
-            box(c,sx+2f,sy+2f,edge,edge,0x6EFFD166,0xFFFFD166.toInt())
-            centerText(c,kit.icon,sx+tilePx*.5f,sy+tilePx*.68f,
-                (tilePx / unit * .5f).coerceIn(18f,40f),0xFFFFFFFF.toInt(),true,edge)
+            var error=if(kit==Kit.CANAL_SEND) null else catalog.preview(kit,tx,ty).error
+            if(error==null) shape.cells(tx,ty) { x,y ->
+                if(g.tile(x,y)!=null && reserved[V12.idx(x,y)]==pass)
+                    error=g.words("দুই চিহ্ন একই জমিতে।","Plans overlap.")
+            }
+            if(ghostProblem==null) ghostProblem=error
+            val ok=error==null
+            val edge=tilePx-4f
+            shape.cells(tx,ty) { x,y ->
+                if(ok && g.tile(x,y)!=null) reserved[V12.idx(x,y)]=pass
+                val sx=(x-camX)*tilePx; val sy=(y-camY)*tilePx
+                if(sx >= -tilePx && sy >= -tilePx && sx <= width && sy <= height) {
+                    box(c,sx+2f,sy+2f,edge,edge,if(ok) 0x7835DF80 else 0x78FF3935,
+                        if(ok) 0xFF68FF92.toInt() else 0xFFFF534D.toInt())
+                    if(x==tx && y==ty) centerText(c,kit.icon,sx+tilePx*.5f,sy+tilePx*.68f,
+                        (tilePx/unit*.5f).coerceIn(18f,40f),0xFFFFFFFF.toInt(),true,edge)
+                }
+            }
         }
     }
 
@@ -221,7 +239,7 @@ class VillagePanels(private val works: VillageWorks) {
 
     private fun drawSelectedChip(c: Canvas) {
         val k = selected ?: return
-        val label = (if (payTokens) "🪙 " else "") + if (en) "${k.icon} ${k.en} · Cancel ×" else "${k.icon} ${k.bn} · বাতিল ×"
+        val label = (Seeds.forKit(k)?.let { it.hint(g)+" · " } ?: "") + (if (payTokens) "🪙 " else "") + if (en) "${k.icon} ${k.en} · Cancel ×" else "${k.icon} ${k.bn} · বাতিল ×"
         val w = selectedWidth(); val h = SEL_H * unit
         val x = M * unit; val y = barTop() - GAP * unit - h
         box(c, x, y, w, h, accent, 0xFFFFFFFF.toInt())
@@ -286,6 +304,7 @@ class VillagePanels(private val works: VillageWorks) {
             val active = k == selected
             box(c, x, ty, cardW, th, if (active) accent else cardBg,
                 if (active) 0xFFFFFFFF.toInt() else 0)
+            Seeds.forKit(k)?.let { seed -> centerText(c,seed.hint(g).take(1),x+cardW*.17f,ty+th*.4f,27f,if(active) ink else accent,true) }
             centerText(c, k.icon, x + cardW / 2f, ty + TOOL_H * unit * 0.48f, 40f,
                 if (active) ink else cream)
             centerText(c, if (en) k.en else k.bn, x + cardW / 2f, ty + TOOL_H * unit * 0.88f,

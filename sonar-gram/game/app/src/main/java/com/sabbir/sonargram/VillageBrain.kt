@@ -22,8 +22,8 @@ class VillageBrain(private val g: GameState,private val works: VillageWorks? = n
     private var action = Activity.HOME
     private var previous = -1
     private fun index(x: Int,y: Int) = if (g.tile(x,y)==null) -1 else y*W+x
-    private fun position(v: Villager) = finiteClamp(v.x,32f,0f,63.99f).toInt()+
-        W*finiteClamp(v.y,24f,0f,47.99f).toInt()
+    private fun position(v: Villager) = finiteClamp(v.x,32f,0f,127.99f).toInt()+
+        W*finiteClamp(v.y,24f,0f,95.99f).toInt()
     private fun visit(i: Int,from: Int) {
         if (parent[i]!=-1) return
         val t = g.tiles[i/W][i%W]
@@ -39,7 +39,9 @@ class VillageBrain(private val g: GameState,private val works: VillageWorks? = n
         if (value>best) { best = value; target = i; action = act }
     }
     private fun near(x: Int,y: Int,act: Activity,score: Float) {
-        for (a in x-1..x+1) for (b in y-1..y+1) consider(index(a,b),act,score)
+        val b=g.buildingAt(x,y)
+        if(b!=null) { b.area.perimeter(b.x,b.y) { u,v -> consider(index(u,v),act,score) }; return }
+        for (a in x-1..x+1) for (row in y-1..y+1) consider(index(a,row),act,score)
     }
     private fun workplace(v: Villager,b: Building): Boolean = when (v.job) {
         "দোকানদার","কামার" -> b.type==BuildingType.MARKET
@@ -69,9 +71,10 @@ class VillageBrain(private val g: GameState,private val works: VillageWorks? = n
         val shelter = V12.shelterTile(g,v) // v1.2 নিজের ঘর/তাঁবু
         for (k in g.buildings.indices) {
             val b = g.buildings[k]
-            val i = index(b.x,b.y)
-            if (i>=0 && !Land.canTraverse(b) && !(shelter!=null && b.x==shelter.first && b.y==shelter.second))
-                parent[i] = -2
+            if(!Land.canTraverse(b)) b.area.cells(b.x,b.y) { x,y ->
+                val i=index(x,y)
+                if(i>=0) parent[i]=-2
+            }
         }
         // Reachability first. Never send someone through a pond to reach a clinic.
         parent[start] = start
@@ -85,6 +88,17 @@ class VillageBrain(private val g: GameState,private val works: VillageWorks? = n
             if (i%W<W-1) visit(i+1,i)
             if (i>=W) visit(i-W,i)
             if (i<N-W) visit(i+W,i)
+        }
+        if(shelter!=null) {
+            val door=index(shelter.first,shelter.second)
+            val home=g.buildingAt(shelter.first,shelter.second)
+            if(door>=0 && door!=start && home!=null && Land.safe(g,g.tile(home.x,home.y))) {
+                distance[door]=Int.MAX_VALUE
+                home.area.perimeter(home.x,home.y) { x,y ->
+                    val i=index(x,y)
+                    if(i>=0 && parent[i]>=0 && distance[i]+1<distance[door]) { parent[door]=i; distance[door]=distance[i]+1 }
+                }
+            }
         }
         var friend = -1
         var rival = -1
@@ -127,7 +141,7 @@ class VillageBrain(private val g: GameState,private val works: VillageWorks? = n
         // রাস্তায় ঘুম নয়: রাতে/ঝড়ে লক্ষ্য নিজের ঘর-তাঁবুর টাইলই
         if ((night || storm) && shelter!=null) {
             val si = index(shelter.first,shelter.second)
-            if (si>=0 && parent[si]!=-1) {
+            if (si>=0 && parent[si]>=0) {
                 target = si
                 action = if (start==si) {
                     if (storm && !night) Activity.SHELTER else Activity.SLEEP

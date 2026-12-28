@@ -355,6 +355,14 @@ object Living {
     /** নোঙরের আশপাশে হাঁটার যোগ্য টাইল; seed অনুযায়ী ছড়িয়ে বাছাই। */
     fun walkableNear(g: GameState, ax: Int, ay: Int, seed: Int): Pair<Int, Int>? {
         if (Simulation.walkable(g, ax, ay)) return ax to ay
+        g.buildingAt(ax,ay)?.let { b ->
+            var count=0
+            b.area.perimeter(b.x,b.y) { x,y -> if(Simulation.walkable(g,x,y)) count++ }
+            if(count>0) {
+                var n=seed.mod(count)
+                b.area.perimeter(b.x,b.y) { x,y -> if(Simulation.walkable(g,x,y) && n--==0) return x to y }
+            }
+        }
         val cands = mutableListOf<Pair<Int, Int>>()
         for (r in 1..3) {
             for (dy in -r..r) for (dx in -r..r) {

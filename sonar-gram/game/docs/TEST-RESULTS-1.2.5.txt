@@ -1,0 +1,1711 @@
+PASS offline permission list
+PASS local saves only
+PASS launcher label
+PASS values launcher name
+PASS values-bn launcher name
+PASS version parity
+PASS platform parity
+PASS round and normal launcher
+PASS legacy raster resolution
+PASS app/src/main/res/mipmap-ldpi/ic_launcher.png
+PASS app/src/main/res/drawable-ldpi/sg_foreground.png
+PASS app/src/main/res/mipmap-mdpi/ic_launcher.png
+PASS app/src/main/res/drawable-mdpi/sg_foreground.png
+PASS app/src/main/res/mipmap-hdpi/ic_launcher.png
+PASS app/src/main/res/drawable-hdpi/sg_foreground.png
+PASS app/src/main/res/mipmap-xhdpi/ic_launcher.png
+PASS app/src/main/res/drawable-xhdpi/sg_foreground.png
+PASS app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+PASS app/src/main/res/drawable-xxhdpi/sg_foreground.png
+PASS app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+PASS app/src/main/res/drawable-xxxhdpi/sg_foreground.png
+PASS adaptive icon 26
+PASS adaptive icon 33
+PASS monochrome silhouette
+PASS launch background
+PASS system splash
+PASS store/icon-512.png
+PASS store/feature-1024x500.png
+PASS API 24 daily clock
+PASS idle menus avoid world render
+PASS v31 theme has base fallback
+PASS bn offline and web privacy copies
+PASS en offline and web privacy copies
+PASS standalone assets included
+PASS menu seal
+PASS Android 13 back handling
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=3 -XX:+UseParallelGC -Xmx1800m
+app/src/main/java/com/sabbir/sonargram/Economy.kt:505:20: warning: parameter 'g' is never used
+    fun familyTier(g: GameState, fam: Family): Tier {
+                   ^
+app/src/main/java/com/sabbir/sonargram/Living.kt:278:31: warning: parameter 'v' is never used
+    private fun workOrShelter(v: Villager, prof: Profession, heavyRain: Boolean): Activity =
+                              ^
+app/src/main/java/com/sabbir/sonargram/Official.kt:92:22: warning: parameter 'g' is never used
+    fun tutorialStep(g: GameState, index: Int): TutorialStep =
+                     ^
+tools/test/LivingNatureTestMain.kt:38:9: warning: variable 'mosque' is never used
+    val mosque = buildBC(g, BuildingType.MOSQUE)
+        ^
+tools/test/SaveTestMain.kt:73:77: warning: unnecessary safe call on a non-null receiver of type GameState?
+    check2("old buildings/villagers preserved", g?.buildings?.size == 6 && g?.villagers?.size == 8)
+                                                                            ^
+tools/test/V102TestMain.kt:19:9: warning: variable 'main' is never used
+    val main = File("app/src/main/java/com/sabbir/sonargram/MainActivity.kt").readText()
+        ^
+tools/test/V11TestMain.kt:63:23: warning: unnecessary non-null assertion (!!) on a non-null receiver of type String
+        badQuote.error!!.any { it.code in 0x0980..0x09FF })
+                      ^
+tools/test/V121TestMain.kt:45:21: warning: unnecessary non-null assertion (!!) on a non-null receiver of type String
+            q2.error!!.contains("খাল"))
+                    ^
+tools/test/V121TestMain.kt:50:76: warning: unnecessary non-null assertion (!!) on a non-null receiver of type String
+    check("v121 road on water Bengali reason", wq.error != null && wq.error!!.isNotEmpty())
+                                                                           ^
+tools/test/V122TestMain.kt:65:21: warning: name shadowed: q
+                val q = cc.preview(Kit.CANAL, t.x, t.y)
+                    ^
+tools/test/V122TestMain.kt:94:42: warning: unnecessary non-null assertion (!!) on a non-null receiver of type String
+            fq?.error != null && fq.error!!.contains("খাল"))
+                                         ^
+tools/test/V123TestMain.kt:63:75: warning: unnecessary non-null assertion (!!) on a non-null receiver of type Tile
+        check("v123 build WATER canal", s != null && build(g, Kit.CANAL, s!!.x, s.y) &&
+                                                                          ^
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=3 -XX:+UseParallelGC -Xmx1800m
+land=1537 pond=50 villagers=8 buildings=3
+PASS map is 64x48
+PASS island land tiles > 900
+PASS pond exists
+PASS starter tents
+PASS 3 houses placed, taka deducted
+PASS houses built after time
+PASS quest 1 done -> index>=1
+PASS 4 sown
+ticks to ripe=142 day=1 month=0
+PASS crops ripen
+PASS harvest adds rice
+select-harvest msg=ধান তোলা হয়েছে: +২৬ মণ। rice 92->118 harvested=3
+PASS SELECT tap harvests ripe crop
+select-unripe msg=ধান এখনো পাকেনি — ৫০% হয়েছে। পাকলে কাটার টুলে জমি চিহ্নিত করে 🔨 চাপুন।
+PASS SELECT tap on unripe shows 50% and keeps crop
+PASS market/school/mosque built
+questIndex=5
+PASS quests progressed to >=4
+path 28,24->36,24 length=8
+PASS path found
+villagers moved=8/8 inWater=0 pop=8
+PASS villagers move
+PASS no villager in water
+PASS tree chop gives wood
+monsoon rain=0.7826908 waterLevel=0.9205088 flooded=196
+PASS monsoon rain + flooding
+PASS migration centres old village, crop preserved
+PASS audit: house on water explains
+PASS audit: road on water explains
+PASS audit: farm on road explains
+PASS audit: seed/veg/mustard on grass explains
+PASS audit: harvest/demolish/pond-fish on grass explains
+PASS audit: barn on water explains
+PASS audit: out of bounds explains
+PASS audit: select tree tells which tool
+PASS audit: select grass suggests tools
+PASS audit: insufficient taka explains
+PASS audit: insufficient wood explains
+PASS audit: road on ripe farm blocked, crop intact
+PASS audit: embank on farm explains
+PASS select empty farm sows rice
+PASS veg harvest adds veg
+PASS mustard harvest adds mustard
+PASS select pond stocks fingerlings
+PASS select ripe pond harvests fish
+PASS new buildings placed
+PASS ghat inland explains
+PASS ghat on shore placed
+PASS select barn does not buy
+PASS panel buys cow
+PASS panel goat+duck chosen
+PASS animals wander
+PASS daily income from animals/tea/ghat
+PASS embank protects nearby, far low land floods
+PASS prices fluctuate and stay sane
+PASS rice spoils without warehouse
+PASS warehouse keeps rice safe
+PASS mela day income
+PASS flood warning before monsoon
+PASS boat moves on river
+PASS complaint when facilities missing
+PASS happy village, no complaint
+PASS story has 12 quests with progress
+PASS old save loads
+PASS old save migrated
+PASS old buildings/villagers preserved
+PASS old village centred (tent offset +12,+9)
+PASS ripe crop preserved through migration
+PASS 600 ticks after migration
+PASS season/month/quest UI access safe
+PASS migrated save reloads
+PASS 600 ticks after reload
+PASS corrupt save (truncated json) recovers to null
+PASS corrupt save (truncated json) flagged + corrupt-copy + original kept (H1-ক)
+PASS corrupt save (not json at all) recovers to null
+PASS corrupt save (not json at all) flagged + corrupt-copy + original kept (H1-ক)
+PASS corrupt save (empty file) recovers to null
+PASS corrupt save (empty file) flagged + corrupt-copy + original kept (H1-ক)
+PASS corrupt save (missing tiles) recovers to null
+PASS corrupt save (missing tiles) flagged + corrupt-copy + original kept (H1-ক)
+PASS corrupt save (tiles wrong size) recovers to null
+PASS corrupt save (tiles wrong size) flagged + corrupt-copy + original kept (H1-ক)
+PASS corrupt save (no villagers) recovers to null
+PASS corrupt save (no villagers) flagged + corrupt-copy + original kept (H1-ক)
+PASS hostile save loads sanitised
+PASS hostile save ticks + UI access safe
+PASS new game 600 ticks
+PASS new-format roundtrip
+PASS roundtrip ticks
+ALL SAVE TESTS PASSED
+PASS bnText keeps Bengali digits
+PASS bnText converts ASCII digits
+PASS bnText all quests safe
+PASS bn negative and zero
+PASS finiteClamp NaN/Infinity
+PASS wrapAngle huge/NaN
+PASS crash detail has class+message+frame
+PASS crash log lines truncated
+PASS hostile state ticks sanitised
+PASS boat pos finite after hostile angle
+PASS empty village ticks
+PASS NaN dt safe
+ALL GUARD TESTS PASSED
+PASS v4 save stores enum names
+PASS v4 save has no ordinal tile type
+PASS rolling .bak holds previous save
+PASS ordinal v2 save loads (migration)
+PASS unknown enum name sanitised
+PASS backup restore returns village
+PASS restore rewrote main save from backup
+PASS pre-restore backup kept
+PASS invalid backup refused, current untouched
+PASS background saveAsync writes
+PASS truncateSafe Bengali conjunct
+PASS truncateSafe surrogate pair
+PASS takeSafe keeps short text
+PASS bnText mixed digits safe
+ALL V0.2.3 TESTS PASSED
+PASS restore walks past corrupt newest to good .bak (H1-ক)
+PASS restore rewrote main save from good .bak
+PASS restore kept good rolling .bak intact
+PASS pre-restore copy of corrupt current kept
+PASS corrupt load recovers to null (v0.2.4)
+PASS corrupt copy named .corrupt-<time>, original kept
+PASS corrupt copy not in backup list
+PASS all backups corrupt: restore null, current untouched
+PASS newest valid backup wins
+PASS detailLines negative caps safe
+PASS logLines negative caps safe
+PASS truncateSafe/takeSafe non-positive max
+ALL V0.2.4 TESTS PASSED
+PASS crop ripens past 99% in small dt steps
+PASS ripe percent displays 100 only when ripe
+PASS ripe crop harvestable by tap
+PASS fish ripens past 99% in small dt steps
+PASS ripe fish catchable by tap
+PASS names persist in save
+PASS old save without names loads, village intact, names empty
+PASS hostile names cleaned + capped
+PASS cleanName empty/blank -> empty (default proposal)
+ALL V0.2.4b TESTS PASSED
+PASS loan taken: cash + balance
+PASS story choice recorded once
+PASS achievement unlock once
+PASS founders grouped into families
+PASS v4 save version + enum names
+PASS v4 roundtrip systems
+PASS v4 roundtrip settings+weather
+PASS v4 roundtrip villager identity
+PASS v4 roundtrip ticks
+PASS loan partial repay
+PASS loan full repay closes
+PASS v3 save loads into v4 defaults
+PASS v3 migration keeps village
+PASS migrated village re-saves as v4
+PASS hostile v4 sanitised
+PASS hostile v4 ticks
+PASS restore works + pre-restore copies pruned to 2
+PASS entities cover villagers+boat, depth sorted
+PASS kinematics finite
+PASS walk pose swings + bobs
+PASS sleep pose eyes closed + breathes
+PASS work pose leans + arm chops
+PASS graze head dips
+PASS burst spawns within cap
+PASS particles die out
+PASS rain falls, smoke rises
+PASS particle pool hard cap
+PASS engine emits rain particles in monsoon
+PASS festival burst sparks
+PASS monsoon rain probability high, winter fog
+PASS monsoon picks mostly wet kinds
+PASS winter noon temperature sane
+PASS summer heat hotter than winter
+PASS weather describe Bengali
+PASS day/night helpers
+PASS synth effects non-silent + sized
+PASS rain noise loop edges fade
+PASS bird chirps sparse
+PASS promo success case/space-insensitive
+PASS promo second use refused
+PASS promo wrong code refused
+PASS promo empty refused
+PASS promo used survives save
+PASS promo catalog has 8 unique codes
+PASS legacy v0.2.5 promo codes redeem with right amounts
+PASS legacy promo second use refused
+PASS legacy promo used-list migrates from old save field
+PASS level thresholds
+PASS map buy blocked by level with reason
+PASS xp raises level
+PASS map buy blocked by taka with reason
+PASS map bought, taka deducted, village parked
+PASS map re-buy refused
+PASS bil map has more pond water
+PASS switch to bought map
+PASS switch back keeps separate villages
+PASS multi-map save roundtrip
+PASS loaded inactive village playable
+PASS switch to unowned refused
+ALL V4/ENGINE TESTS PASSED
+PASS routine: night sleep
+PASS routine: morning work
+PASS routine: lunch eat
+PASS routine: dawn prayer at mosque
+PASS routine: evening social/market
+PASS routine: heavy rain shelters farmer
+PASS routine: storm shelters everyone
+PASS routine: child at school
+PASS routine: elder midday rest
+PASS routine: sick goes to clinic
+PASS routine: sleep destination near home
+PASS routine: work destination walkable
+PASS professions assigned from buildings
+PASS profession wage season: fisherman monsoon > winter
+PASS daily wages go to family savings
+PASS family happiness in range
+PASS needs: sick without clinic complains
+PASS needs scores in range
+PASS happiness speeds work, sickness slows
+PASS relationship created + affinity up
+PASS tension becomes rival
+PASS reconcile back to friend + clamp
+PASS marriage forms couple + new family
+PASS already married cannot remarry
+PASS birth adds baby with parent links
+PASS expecting countdown -> birth in monthly life
+PASS two months do not age an adult a year
+PASS twelve monthly updates age an adult once
+PASS death handled gently with message
+PASS death never wipes last villagers
+PASS guest arrives by boat with host
+PASS guest stays and days count down
+PASS guest departs leaving gift
+PASS trader guest spawns
+PASS person info has family/job/need
+PASS tap villager opens info dialogue
+PASS l10n default Bengali
+PASS l10n English table
+PASS l10n every key has both languages
+PASS stats track earnings + peak population
+PASS current stronger in monsoon
+PASS current direction finite downstream
+PASS boat speed follows current
+PASS floater drifts with current
+PASS collect floater log gives wood
+PASS flood spreads stepwise with water level
+PASS low land floods before high land
+PASS receding flood leaves mud + fertility
+PASS erosion test shore exists
+PASS erosion converts stepwise, bounded per day
+PASS building tile never erodes away (warning instead)
+PASS dry season accretion raises new sandbar
+PASS mud and flood slow walking
+PASS path cost avoids mud/flood
+PASS rain makes mud, sun dries it
+PASS plant sapling tool
+PASS sapling grows in monsoon
+PASS wood by tree size
+PASS mature tree bears fruit in season
+PASS select ripe tree harvests fruit
+PASS fish growth by season + pond level
+PASS overflowing pond loses fish
+PASS shallow flood ok for rice, deep flood hurts
+PASS animal income by season
+PASS save roundtrip B/C fields
+PASS old save without B/C fields loads with defaults
+PASS migrated old village ticks
+PASS long run stable (3000 ticks)
+long run: pop=12 month=0 day=11 guests=0 floaters=4 births=0 marriages=0
+ALL LIVING/NATURE TESTS PASSED
+PASS night terrain pairs distinguishable (21 pairs, min=46.5)
+PASS night overlay stays light (alpha<=64)
+PASS night pond greener than river, sand pale
+PASS price: scarcity dearer than plenty (61>21)
+PASS price: season factor (veg winter 27 < monsoon 62)
+PASS price: fair day demand up (34>=28)
+PASS price: trade boat demand up
+PASS price history recorded (8 days)
+PASS price trend up as stock falls (↑ 11%)
+PASS other map prices differ somewhere
+PASS price bounded
+PASS shop: seed pack bought to inventory
+PASS shop: seed pack sows 3 fields free
+PASS shop: fertilizer boosts fertility
+PASS shop: net gives uses
+PASS shop: net increases fish catch
+PASS shop: salt distribution lifts mood
+PASS loan: reputation lowers interest (5<12)
+PASS loan: total repay above principal
+PASS loan: taken, cash in hand
+PASS loan: partial repay
+PASS loan: extension moves due date
+PASS loan: overdue hurts reputation/mood, no destruction
+PASS loan: fully repaid, reputation recovers
+PASS fund: tax collected from families+business (1510)
+PASS fund: ledger written
+PASS fund: embank repair spent + boost
+PASS fund: school repair boost
+PASS fund: cannot overspend
+PASS fund: donation
+PASS trade: scheduled within days
+PASS trade: boat arrives and docks
+PASS trade: imports cheaper than shop
+PASS trade: import bought
+PASS trade: export sold, reserve kept
+PASS trade: haggling can improve prices
+PASS trade: boat leaves and reschedules
+PASS society: tiers by savings
+PASS society: budget income/expense computed
+PASS society: poverty/prosperity in range
+PASS society: help reaches poor family
+PASS society: help optional, default off
+PASS society: monthly help when enabled
+PASS society: net boosts fisherman wage
+PASS story: 6 chapters
+PASS story: scenes per chapter >=3
+PASS story: at least 8 named characters with backstories
+PASS story: child character present
+PASS story: at least 6 big decisions (7)
+PASS story: required decisions present
+PASS story: all dialogue bilingual
+PASS story: 5 endings defined
+PASS story: first scene presents
+PASS story: scenes advance sequentially
+PASS story: blocked scene waits for trigger
+PASS story: full arc completes (22/22)
+PASS story: all choices recorded (16)
+PASS story: naming choice sets char name
+PASS story: Mahi arrived
+PASS story: ending chosen (courtyards)
+PASS story: journal + ending stats lines
+PASS story: exclusive deal pays but monopolises
+PASS ending: trade path -> prosperous
+PASS ending: nature path -> nature
+PASS ending: city path -> city
+PASS save: economy/story roundtrip
+PASS save: old save without D/E fields loads with defaults
+PASS save: migrated village ticks with story
+PASS l10n: new economy keys present
+PASS l10n: english economy text differs
+PASS long run stable with economy+story (3000 ticks)
+long run DE: pop=8 scene=2 fund=0 tradeVisits=1 choices=0
+ALL ECONOMY/STORY TESTS PASSED
+PASS F version 1.2.5 code 21
+PASS F 8 avatars, ids 0..7, bilingual names
+PASS F avatar id clamped
+PASS F 3 save slots
+PASS F tutorial steps bilingual
+PASS F tutorial starts undone
+PASS F tutorial finishes and marks done
+PASS F tutorial replay resets
+PASS F tutorial skip marks done
+PASS F daily available first time
+PASS F daily day1 claimed +100 taka
+PASS F daily same day twice blocked
+PASS F daily clock-back blocked
+PASS F daily next day streak 2 +150
+PASS F daily gap resets streak to 1
+PASS F daily day7 biggest reward
+PASS F daily day8 cycle wraps
+PASS F daily total claims counted
+PASS F level progress 0 at start
+PASS F level progress half to level 2
+PASS F level progress 1 at max
+PASS F play time text bn
+PASS F play time text en
+PASS F all official L10n keys exist
+PASS F official keys translated (en differs, none empty/key)
+PASS F quest EN complete for all quests
+PASS F help lines both languages
+PASS F achievement EN for whole catalog
+PASS F map/good/shop labels EN
+PASS F month/season/clock EN
+PASS F settings survive save/load
+PASS F slot save ok
+PASS F slot info reads summary
+PASS F empty slot info
+PASS F slot load returns village
+PASS F corrupt slot load fails safely
+PASS F corrupt slot leaves main save untouched
+PASS F export/import roundtrip
+PASS F import garbage rejected
+PASS F import garbage leaves main save untouched
+PASS F import oversized rejected
+PASS F crop sown at 0%
+crop small-dt steps=4435 final=1.0 saw99=true
+PASS F crop reaches exactly 100% in small dt steps
+PASS F crop ripe counted
+PASS F ripe crop harvestable by tap
+harvest msg=ধান তোলা হয়েছে: +২৬ মণ।
+PASS F VEG ripens to 100% in small dt
+PASS F MUSTARD ripens to 100% in small dt
+PASS F play seconds accumulate from small dt
+PASS F night colour distance kept
+official tests done
+PASS v102 alpha reset present (>=5)
+PASS v102 resetOpaque helper used
+PASS v102 ground drawn opaque (DepthEngine+CharInk reset)
+PASS v102 no light bucket
+PASS v102 continuous light tint
+PASS v102 daylight floor light night
+PASS v102 night terrain distance >40 (min=58.4)
+PASS v102 toolbar BN emoji+bengali+english
+PASS v102 toolbar EN emoji+english
+PASS v102 on-demand cowshed panel and all three animal tools
+PASS v102 buy chosen goat only
+PASS v102 barn insufficient taka no buy
+PASS v102 barn capacity 6
+PASS v102 barn select tap does not buy
+PASS v102 tmp race final save parses
+PASS v102 tmp race no tmp left
+PASS v102 broken inactive preserved
+PASS v102 broken inactive warned
+PASS v102 broken switch refused, no fresh village
+PASS v102 broken survives autosave
+PASS v102 broken survives reload
+ALL V1.0.2 TESTS PASSED
+PASS v11 SABBIR74 first
+PASS v11 SABBIR74 second unlimited
+PASS v11 SABBIR tokens first
+PASS v11 SABBIR tokens second unlimited
+PASS v11 old code works
+PASS v11 old code once only
+PASS v11 bad code rejected
+PASS v11 token HUD text
+PASS v11 fold hidden
+PASS v11 save tokens survive
+PASS v11 save fold survives
+PASS v11 save language survives
+PASS v11 language switch back
+PASS v11 old save loads, tokens 0
+PASS v12 tool count >=100 (102)
+PASS v11 categories 9
+PASS v11 house quote ok
+PASS v11 house tool buys
+PASS v11 tool failure Bengali reason
+PASS v11 failed confirm no charge
+PASS v11 demolish kit
+PASS v11 upgrade quote tokens
+PASS v11 upgrade pays tokens, level 2
+PASS v11 upgrade tier saved
+PASS v11 upgrade plans clinic+warehouse+market
+PASS v11 physics tick finite
+PASS v11 erosion daily ok
+PASS v11 panels wired
+PASS v11 profile language button
+PASS v11 token HUD in main
+PASS v12 depth engine wired + resetOpaque
+PASS v11 version at least 1.2.1/17
+PASS v121 version at least 1.2.1/17
+PASS v121 road/farm/canal repeatable
+PASS v121 house not repeatable
+PASS v121 canal first in water category
+PASS v121 road drag paints tiles charged once each
+PASS v121 canal bank spot exists
+PASS v121 canal preview ok
+PASS v121 canal dug and charged 100
+PASS v121 canal again explains in Bengali
+PASS v121 road on water Bengali reason
+PASS v121 demolish/tree drag-repeatable
+PASS v121 house tool repeats
+V121 TESTS PASSED
+PASS v122 version current
+PASS v122 preview ok
+PASS v122 marking builds nothing
+PASS v122 build button builds and charges once
+PASS v122 house marking builds nothing
+PASS v122 house build on confirm
+PASS v122 canal chain spot exists
+PASS v122 canal chain dug reverse order
+PASS v122 canal cost 100 per tile
+PASS v122 canal tiles recorded
+PASS v122 canal irrigates neighbour
+PASS v122 disconnected canal Bengali reason
+PASS v122 canal again explains
+V122 TESTS PASSED
+PASS v125 version 1.2.5/21
+PASS v123 zoom in grows tilePx
+PASS v123 zoom out shrinks tilePx
+PASS v123 zoom clamps at max
+PASS v123 zoom clamps at min
+PASS v123 bad factor safe
+PASS v123 focus world point fixed
+PASS v123 zoom-out focus fixed
+PASS v123 build HOME house
+PASS v123 build LAND farm
+PASS v123 build WATER canal
+PASS v123 build ROAD road
+PASS v123 build TRADE market
+PASS v123 build SERVICE school
+PASS v123 build NATURE mango
+PASS v123 build SUPPLY seed pack
+PASS v123 build ANIMAL cow
+PASS tap creates one ghost
+PASS orthogonal diagonal paint
+PASS adding second finger only drops provisional ghosts
+PASS pinch in with simultaneous pan anchors focus
+PASS third finger re-anchor and zoom out
+PASS remaining pointer pans without tap
+PASS cancel restores prior marks
+PASS button drag, changed target and long press do nothing
+PASS scroll clamps and consumes final displacement
+PASS no MOVE event still pans
+PASS retapping a mark removes it
+PASS road gesture spends nothing until hammer
+PASS hammer charges each road once
+PASS partial hammer keeps failed mark with reason
+PASS every tool rejects outside map with Bengali reason
+PASS reverse canal stroke connects from source
+PASS fed canal irrigates downstream field
+PASS canal excludes fixtures and buildings
+PASS blocked upstream stops irrigation
+PASS dredging restores flow
+PASS disconnected canal no longer feeds crops
+PASS flow never wraps to opposite map edge
+PASS bridge across opposite banks
+PASS fixture provides irrigation
+PASS flotsam collection requires hammer
+PASS default hammer spends tokens for festival
+PASS no sleeping on road next to barn
+PASS night return reaches barn and shelter
+PASS animals return in daytime rain
+PASS nearest reachable relief tent
+PASS erosion converts grass to sand before water
+PASS 60 Hz clock crosses midnight
+PASS 360 daily transitions complete a year
+PASS both unlimited codes exceed normal balance
+PASS all eight originals once
+PASS purchase keeps active map
+PASS cash reserve local, tokens and daily claims global
+PASS round trip preserves separate economies
+PASS all 9 maps purchased
+Full nine-map save bytes=4019687
+PASS all maps fit export and restore
+PASS malformed inactive village retained
+PASS truncated current map rejected
+PASS net charges above 99 survive reload
+PASS bulk purchase refuses full inventory without charge
+PASS present scene for language change
+PASS live story language without advancing
+PASS all maps have English descriptions
+PASS switch back restores dialogue
+PASS welcome follows profile language
+PASS old duplicate villager IDs repaired
+PASS import while old game locked
+PASS old writer cannot overwrite import
+PASS missing main requires recovery
+PASS fresh start preserves good rolling backup
+PASS UTF-8 stream import
+PASS daily credit cannot wrap
+PASS trade proceeds reach cash reserve
+PASS stock addition saturates without wrap
+PASS large xp cannot erase earlier progress
+PASS large total debt stays positive
+PASS all 101 taka reach families including remainder
+PASS business tax is transferred once
+PASS reject overflowing fund without spending
+PASS daily wage preserves large savings
+PASS nonpositive shop orders do nothing
+PASS only current loan offers accepted
+PASS price floor 45 percent including wood
+PASS same day reload preserves quote and price history
+PASS manual and hammer fruit prices agree
+PASS invalid bank amounts rejected
+PASS bank interest once per month
+PASS second bank loan blocked
+PASS repayment quote includes actual debit
+PASS prepaid monthly instalment not collected again next day
+PASS payoff clears schedule and permits new loan
+PASS legacy debt missing schedule gets due date
+PASS cannot harvest empty plot repeatedly
+PASS cannot harvest another species
+PASS full v12 store preserves ripe crop
+PASS classic crop stays if no room
+PASS full fish store keeps net use and fish
+PASS catalog selection never stocks fish
+PASS upgraded warehouse boosts v12 throughput
+PASS silt changes spill height before complete blockage
+PASS legacy sow respects flood restriction
+PASS newborn animals stay inside riverside barn
+PASS animals reject stale route through deep flood
+PASS waiting traveller does not pray en route
+PASS no sapling on occupied tile
+PASS marriage conserves both household balances
+PASS death only recorded once
+PASS widow can form new active spouse link
+PASS one year ages adults once
+PASS deceased parent cannot have a child
+PASS no free boat upgrade from empty purse
+PASS refuse silent replacement of damaged worksV11
+PASS refuse silent replacement of damaged v12
+PASS refuse silent replacement of damaged sim1
+PASS refuse silent replacement of damaged buildings
+PASS refuse silent replacement of damaged economy
+PASS future save protected
+PASS corrupt inactive wallet parked raw
+PASS save layer guards recovery against queued writes
+PASS restore still returns original tokens
+PASS midnight is night in both languages
+PASS harvest cannot spend on stocking
+PASS legacy road cannot overwrite fixture
+PASS rain has one mud integrator
+PASS short dry route beats very long road
+PASS all 201 animals survive reload
+PASS family membership cannot be counted twice
+PASS fruit sold at displayed daily price
+PASS every toolbar card toggles on and off
+PASS Bengali toolbar toggles every kit
+PASS folded panel rejects hammer
+PASS partly opened panel rejects hammer
+PASS full savings blocked in preview
+PASS invalid offer has no side effect
+PASS cash-only seed refuses token request
+PASS food donation requires rice
+PASS no cash still has a way through the story
+PASS story investment charged exactly once
+PASS birthday survives mid-year save
+PASS unknown building recovers type tier and tokens from works
+PASS legacy excess cash migrated to reserve
+PASS malformed balance cannot silently zero savings
+PASS missing terrain rejected before overwriting
+PASS stranded villager rescued on load
+PASS residents beyond old 200 limit survive
+PASS earned stat includes reserve deposits
+PASS long total earnings survive save
+PASS ending shows cash plus promo reserve
+PASS Bengali ending shows full taka
+PASS zoom recovers from NaN scale state
+PASS partial payment survives reload with 87 outstanding
+PASS partial payment deducted from next debit
+PASS six monthly debits sum to 1120
+PASS missed instalment adds 2 percent once
+PASS one taka deposit cannot double overnight
+PASS full shelter blocks planning another child
+PASS upgrading shelter opens a place for a child
+PASS regular arrivals respect population ceiling
+PASS last midnight rolls into new year exactly once
+PASS JUTE ripens at 60Hz and yields once
+PASS SUGARCANE ripens at 60Hz and yields once
+PASS BANANA ripens at 60Hz and yields once
+PASS ONION ripens at 60Hz and yields once
+PASS CHILLI ripens at 60Hz and yields once
+PASS LENTIL ripens at 60Hz and yields once
+PASS SESAME ripens at 60Hz and yields once
+PASS MAIZE ripens at 60Hz and yields once
+PASS POTATO ripens at 60Hz and yields once
+PASS classic RICE ripens at 60Hz and yields once
+PASS classic VEG ripens at 60Hz and yields once
+PASS classic MUSTARD ripens at 60Hz and yields once
+PASS fish mature at 60Hz and use one net
+PASS HOUSE tiers cash then token, cap and reload
+PASS ROAD tiers cash then token, cap and reload
+PASS MARKET tiers cash then token, cap and reload
+PASS SCHOOL tiers cash then token, cap and reload
+PASS MOSQUE tiers cash then token, cap and reload
+PASS TENT tiers cash then token, cap and reload
+PASS TUBEWELL tiers cash then token, cap and reload
+PASS WAREHOUSE tiers cash then token, cap and reload
+PASS TEASTALL tiers cash then token, cap and reload
+PASS GHAT tiers cash then token, cap and reload
+PASS EMBANK tiers cash then token, cap and reload
+PASS BARN tiers cash then token, cap and reload
+PASS CLINIC tiers cash then token, cap and reload
+PASS BANK tiers cash then token, cap and reload
+PASS SOLARPLANT tiers cash then token, cap and reload
+PASS charter votes reach courtyards after save
+PASS charter votes reach crossings after save
+PASS glow and lit river wash restore opaque paint
+PASS flood overlay reset clears alpha and stroke
+PASS terrain atlas reused without leaking filters
+PASS midnight grass farm pond river distinct after CharLight
+PASS guest proceeds recorded even if saved before tick
+PASS damaged buildings record cannot disappear on reload
+PASS damaged villagers record cannot disappear on reload
+PASS damaged animals record cannot disappear on reload
+PASS damaged families record cannot disappear on reload
+PASS damaged loans record cannot disappear on reload
+PASS invalid families savings triggers recovery
+PASS invalid loans balance triggers recovery
+PASS invalid loans principal triggers recovery
+PASS unreadable village fund protected
+PASS daytime rain means shelter without night sleep
+PASS night in barn means sleep
+PASS two quotes agree before first market day
+PASS boat export respects 220 percent ceiling
+PASS yesterday's quote expires before close
+PASS unripe field explains hammer action
+PASS journal no longer promises only three endings
+PASS river boat stays in water around sonar_char
+PASS river boat stays in water around nodi_par
+PASS river boat stays in water around bil_par
+PASS river boat stays in water around lobon_char
+PASS river boat stays in water around haor_par
+PASS river boat stays in water around dweep_char
+PASS river boat stays in water around bon_par
+PASS river boat stays in water around pahari_par
+PASS river boat stays in water around mohona
+PASS docked boat actually alongside jetty
+PASS moored boat remains by the jetty on reload
+PASS boat route on large island stays wet without jumps or stalls
+PASS 360 days of continuous simulation keep core invariants
+PASS PICK rejects full storage without loss
+PASS COLLECT rejects full storage without loss
+PASS DEMOLISH rejects full storage without loss
+PASS no cargo preview
+PASS wood port charges 24
+PASS insufficient freight fee
+PASS reject stale port
+PASS eligible alternative port
+PASS alternate disaster supplies
+PASS 101 action kits and one inspection card
+PASS SELECT reachable from category and paging
+PASS SELECT card select cancel reselect
+PASS SELECT inspect without ghost hammer or charge
+PASS DEMOLISH reachable from category and paging
+PASS DEMOLISH card select cancel reselect
+PASS DEMOLISH preview exact debit
+PASS DEMOLISH ghost draws at site and clears
+PASS DEMOLISH ghost toggles without mutation
+PASS DEMOLISH hammer effect once
+PASS DEMOLISH cash wood tokens settled
+PASS DEMOLISH Bengali failure retains mark and state
+PASS TREE reachable from category and paging
+PASS TREE card select cancel reselect
+PASS TREE preview exact debit
+PASS TREE ghost draws at site and clears
+PASS TREE ghost toggles without mutation
+PASS TREE hammer effect once
+PASS TREE cash wood tokens settled
+PASS TREE Bengali failure retains mark and state
+PASS REPAIR reachable from category and paging
+PASS REPAIR card select cancel reselect
+PASS REPAIR preview exact debit
+PASS REPAIR ghost draws at site and clears
+PASS REPAIR ghost toggles without mutation
+PASS REPAIR hammer effect once
+PASS REPAIR cash wood tokens settled
+PASS REPAIR Bengali failure retains mark and state
+PASS LEVEL reachable from category and paging
+PASS LEVEL card select cancel reselect
+PASS LEVEL preview exact debit
+PASS LEVEL ghost draws at site and clears
+PASS LEVEL ghost toggles without mutation
+PASS LEVEL hammer effect once
+PASS LEVEL cash wood tokens settled
+PASS LEVEL Bengali failure retains mark and state
+PASS COLLECT reachable from category and paging
+PASS COLLECT card select cancel reselect
+PASS COLLECT preview exact debit
+PASS COLLECT ghost draws at site and clears
+PASS COLLECT ghost toggles without mutation
+PASS COLLECT hammer effect once
+PASS COLLECT cash wood tokens settled
+PASS COLLECT Bengali failure retains mark and state
+PASS POND reachable from category and paging
+PASS POND card select cancel reselect
+PASS POND preview exact debit
+PASS POND ghost draws at site and clears
+PASS POND ghost toggles without mutation
+PASS POND hammer effect once
+PASS POND cash wood tokens settled
+PASS POND Bengali failure retains mark and state
+PASS BRIDGE reachable from category and paging
+PASS BRIDGE card select cancel reselect
+PASS BRIDGE preview exact debit
+PASS BRIDGE ghost draws at site and clears
+PASS BRIDGE ghost toggles without mutation
+PASS BRIDGE hammer effect once
+PASS BRIDGE cash wood tokens settled
+PASS BRIDGE Bengali failure retains mark and state
+PASS SOLAR reachable from category and paging
+PASS SOLAR card select cancel reselect
+PASS SOLAR preview exact debit
+PASS SOLAR ghost draws at site and clears
+PASS SOLAR ghost toggles without mutation
+PASS SOLAR hammer effect once
+PASS SOLAR cash wood tokens settled
+PASS SOLAR Bengali failure retains mark and state
+PASS IRRIGATE reachable from category and paging
+PASS IRRIGATE card select cancel reselect
+PASS IRRIGATE preview exact debit
+PASS IRRIGATE ghost draws at site and clears
+PASS IRRIGATE ghost toggles without mutation
+PASS IRRIGATE hammer effect once
+PASS IRRIGATE cash wood tokens settled
+PASS IRRIGATE Bengali failure retains mark and state
+PASS UPGRADE reachable from category and paging
+PASS UPGRADE card select cancel reselect
+PASS UPGRADE preview exact debit
+PASS UPGRADE ghost draws at site and clears
+PASS UPGRADE ghost toggles without mutation
+PASS UPGRADE hammer effect once
+PASS UPGRADE cash wood tokens settled
+PASS UPGRADE Bengali failure retains mark and state
+PASS HOUSE reachable from category and paging
+PASS HOUSE card select cancel reselect
+PASS HOUSE preview exact debit
+PASS HOUSE ghost draws at site and clears
+PASS HOUSE ghost toggles without mutation
+PASS HOUSE hammer effect once
+PASS HOUSE cash wood tokens settled
+PASS HOUSE Bengali failure retains mark and state
+PASS TENT reachable from category and paging
+PASS TENT card select cancel reselect
+PASS TENT preview exact debit
+PASS TENT ghost draws at site and clears
+PASS TENT ghost toggles without mutation
+PASS TENT hammer effect once
+PASS TENT cash wood tokens settled
+PASS TENT Bengali failure retains mark and state
+PASS MARKET reachable from category and paging
+PASS MARKET card select cancel reselect
+PASS MARKET preview exact debit
+PASS MARKET ghost draws at site and clears
+PASS MARKET ghost toggles without mutation
+PASS MARKET hammer effect once
+PASS MARKET cash wood tokens settled
+PASS MARKET Bengali failure retains mark and state
+PASS SCHOOL reachable from category and paging
+PASS SCHOOL card select cancel reselect
+PASS SCHOOL preview exact debit
+PASS SCHOOL ghost draws at site and clears
+PASS SCHOOL ghost toggles without mutation
+PASS SCHOOL hammer effect once
+PASS SCHOOL cash wood tokens settled
+PASS SCHOOL Bengali failure retains mark and state
+PASS MOSQUE reachable from category and paging
+PASS MOSQUE card select cancel reselect
+PASS MOSQUE preview exact debit
+PASS MOSQUE ghost draws at site and clears
+PASS MOSQUE ghost toggles without mutation
+PASS MOSQUE hammer effect once
+PASS MOSQUE cash wood tokens settled
+PASS MOSQUE Bengali failure retains mark and state
+PASS TUBEWELL reachable from category and paging
+PASS TUBEWELL card select cancel reselect
+PASS TUBEWELL preview exact debit
+PASS TUBEWELL ghost draws at site and clears
+PASS TUBEWELL ghost toggles without mutation
+PASS TUBEWELL hammer effect once
+PASS TUBEWELL cash wood tokens settled
+PASS TUBEWELL Bengali failure retains mark and state
+PASS WAREHOUSE reachable from category and paging
+PASS WAREHOUSE card select cancel reselect
+PASS WAREHOUSE preview exact debit
+PASS WAREHOUSE ghost draws at site and clears
+PASS WAREHOUSE ghost toggles without mutation
+PASS WAREHOUSE hammer effect once
+PASS WAREHOUSE cash wood tokens settled
+PASS WAREHOUSE Bengali failure retains mark and state
+PASS TEASTALL reachable from category and paging
+PASS TEASTALL card select cancel reselect
+PASS TEASTALL preview exact debit
+PASS TEASTALL ghost draws at site and clears
+PASS TEASTALL ghost toggles without mutation
+PASS TEASTALL hammer effect once
+PASS TEASTALL cash wood tokens settled
+PASS TEASTALL Bengali failure retains mark and state
+PASS GHAT reachable from category and paging
+PASS GHAT card select cancel reselect
+PASS GHAT preview exact debit
+PASS GHAT ghost draws at site and clears
+PASS GHAT ghost toggles without mutation
+PASS GHAT hammer effect once
+PASS GHAT cash wood tokens settled
+PASS GHAT Bengali failure retains mark and state
+PASS EMBANK reachable from category and paging
+PASS EMBANK card select cancel reselect
+PASS EMBANK preview exact debit
+PASS EMBANK ghost draws at site and clears
+PASS EMBANK ghost toggles without mutation
+PASS EMBANK hammer effect once
+PASS EMBANK cash wood tokens settled
+PASS EMBANK Bengali failure retains mark and state
+PASS BARN reachable from category and paging
+PASS BARN card select cancel reselect
+PASS BARN preview exact debit
+PASS BARN ghost draws at site and clears
+PASS BARN ghost toggles without mutation
+PASS BARN hammer effect once
+PASS BARN cash wood tokens settled
+PASS BARN Bengali failure retains mark and state
+PASS CLINIC reachable from category and paging
+PASS CLINIC card select cancel reselect
+PASS CLINIC preview exact debit
+PASS CLINIC ghost draws at site and clears
+PASS CLINIC ghost toggles without mutation
+PASS CLINIC hammer effect once
+PASS CLINIC cash wood tokens settled
+PASS CLINIC Bengali failure retains mark and state
+PASS ROAD reachable from category and paging
+PASS ROAD card select cancel reselect
+PASS ROAD preview exact debit
+PASS ROAD ghost draws at site and clears
+PASS ROAD ghost toggles without mutation
+PASS ROAD hammer effect once
+PASS ROAD cash wood tokens settled
+PASS ROAD Bengali failure retains mark and state
+PASS FARM reachable from category and paging
+PASS FARM card select cancel reselect
+PASS FARM preview exact debit
+PASS FARM ghost draws at site and clears
+PASS FARM ghost toggles without mutation
+PASS FARM hammer effect once
+PASS FARM cash wood tokens settled
+PASS FARM Bengali failure retains mark and state
+PASS RICE reachable from category and paging
+PASS RICE card select cancel reselect
+PASS RICE preview exact debit
+PASS RICE ghost draws at site and clears
+PASS RICE ghost toggles without mutation
+PASS RICE hammer effect once
+PASS RICE cash wood tokens settled
+PASS RICE Bengali failure retains mark and state
+PASS VEG reachable from category and paging
+PASS VEG card select cancel reselect
+PASS VEG preview exact debit
+PASS VEG ghost draws at site and clears
+PASS VEG ghost toggles without mutation
+PASS VEG hammer effect once
+PASS VEG cash wood tokens settled
+PASS VEG Bengali failure retains mark and state
+PASS MUSTARD reachable from category and paging
+PASS MUSTARD card select cancel reselect
+PASS MUSTARD preview exact debit
+PASS MUSTARD ghost draws at site and clears
+PASS MUSTARD ghost toggles without mutation
+PASS MUSTARD hammer effect once
+PASS MUSTARD cash wood tokens settled
+PASS MUSTARD Bengali failure retains mark and state
+PASS HARVEST reachable from category and paging
+PASS HARVEST card select cancel reselect
+PASS HARVEST preview exact debit
+PASS HARVEST ghost draws at site and clears
+PASS HARVEST ghost toggles without mutation
+PASS HARVEST hammer effect once
+PASS HARVEST cash wood tokens settled
+PASS HARVEST Bengali failure retains mark and state
+PASS STOCK reachable from category and paging
+PASS STOCK card select cancel reselect
+PASS STOCK preview exact debit
+PASS STOCK ghost draws at site and clears
+PASS STOCK ghost toggles without mutation
+PASS STOCK hammer effect once
+PASS STOCK cash wood tokens settled
+PASS STOCK Bengali failure retains mark and state
+PASS CATCH reachable from category and paging
+PASS CATCH card select cancel reselect
+PASS CATCH preview exact debit
+PASS CATCH ghost draws at site and clears
+PASS CATCH ghost toggles without mutation
+PASS CATCH hammer effect once
+PASS CATCH cash wood tokens settled
+PASS CATCH Bengali failure retains mark and state
+PASS SEED_RICE reachable from category and paging
+PASS SEED_RICE card select cancel reselect
+PASS SEED_RICE preview exact debit
+PASS SEED_RICE ghost draws at site and clears
+PASS SEED_RICE ghost toggles without mutation
+PASS SEED_RICE hammer effect once
+PASS SEED_RICE cash wood tokens settled
+PASS SEED_RICE Bengali failure retains mark and state
+PASS SEED_VEG reachable from category and paging
+PASS SEED_VEG card select cancel reselect
+PASS SEED_VEG preview exact debit
+PASS SEED_VEG ghost draws at site and clears
+PASS SEED_VEG ghost toggles without mutation
+PASS SEED_VEG hammer effect once
+PASS SEED_VEG cash wood tokens settled
+PASS SEED_VEG Bengali failure retains mark and state
+PASS SEED_MUSTARD reachable from category and paging
+PASS SEED_MUSTARD card select cancel reselect
+PASS SEED_MUSTARD preview exact debit
+PASS SEED_MUSTARD ghost draws at site and clears
+PASS SEED_MUSTARD ghost toggles without mutation
+PASS SEED_MUSTARD hammer effect once
+PASS SEED_MUSTARD cash wood tokens settled
+PASS SEED_MUSTARD Bengali failure retains mark and state
+PASS FERTILIZER reachable from category and paging
+PASS FERTILIZER card select cancel reselect
+PASS FERTILIZER preview exact debit
+PASS FERTILIZER ghost draws at site and clears
+PASS FERTILIZER ghost toggles without mutation
+PASS FERTILIZER hammer effect once
+PASS FERTILIZER cash wood tokens settled
+PASS FERTILIZER Bengali failure retains mark and state
+PASS NET reachable from category and paging
+PASS NET card select cancel reselect
+PASS NET preview exact debit
+PASS NET ghost draws at site and clears
+PASS NET ghost toggles without mutation
+PASS NET hammer effect once
+PASS NET cash wood tokens settled
+PASS NET Bengali failure retains mark and state
+PASS BOAT_REPAIR reachable from category and paging
+PASS BOAT_REPAIR card select cancel reselect
+PASS BOAT_REPAIR preview exact debit
+PASS BOAT_REPAIR ghost draws at site and clears
+PASS BOAT_REPAIR ghost toggles without mutation
+PASS BOAT_REPAIR hammer effect once
+PASS BOAT_REPAIR cash wood tokens settled
+PASS BOAT_REPAIR Bengali failure retains mark and state
+PASS SALT reachable from category and paging
+PASS SALT card select cancel reselect
+PASS SALT preview exact debit
+PASS SALT ghost draws at site and clears
+PASS SALT ghost toggles without mutation
+PASS SALT hammer effect once
+PASS SALT cash wood tokens settled
+PASS SALT Bengali failure retains mark and state
+PASS CLOTH reachable from category and paging
+PASS CLOTH card select cancel reselect
+PASS CLOTH preview exact debit
+PASS CLOTH ghost draws at site and clears
+PASS CLOTH ghost toggles without mutation
+PASS CLOTH hammer effect once
+PASS CLOTH cash wood tokens settled
+PASS CLOTH Bengali failure retains mark and state
+PASS COW reachable from category and paging
+PASS COW card select cancel reselect
+PASS COW preview exact debit
+PASS COW ghost draws at site and clears
+PASS COW ghost toggles without mutation
+PASS COW hammer effect once
+PASS COW cash wood tokens settled
+PASS COW Bengali failure retains mark and state
+PASS GOAT reachable from category and paging
+PASS GOAT card select cancel reselect
+PASS GOAT preview exact debit
+PASS GOAT ghost draws at site and clears
+PASS GOAT ghost toggles without mutation
+PASS GOAT hammer effect once
+PASS GOAT cash wood tokens settled
+PASS GOAT Bengali failure retains mark and state
+PASS DUCK reachable from category and paging
+PASS DUCK card select cancel reselect
+PASS DUCK preview exact debit
+PASS DUCK ghost draws at site and clears
+PASS DUCK ghost toggles without mutation
+PASS DUCK hammer effect once
+PASS DUCK cash wood tokens settled
+PASS DUCK Bengali failure retains mark and state
+PASS SELL_RICE reachable from category and paging
+PASS SELL_RICE card select cancel reselect
+PASS SELL_RICE preview exact debit
+PASS SELL_RICE ghost draws at site and clears
+PASS SELL_RICE ghost toggles without mutation
+PASS SELL_RICE hammer effect once
+PASS SELL_RICE cash wood tokens settled
+PASS SELL_RICE Bengali failure retains mark and state
+PASS SELL_VEG reachable from category and paging
+PASS SELL_VEG card select cancel reselect
+PASS SELL_VEG preview exact debit
+PASS SELL_VEG ghost draws at site and clears
+PASS SELL_VEG ghost toggles without mutation
+PASS SELL_VEG hammer effect once
+PASS SELL_VEG cash wood tokens settled
+PASS SELL_VEG Bengali failure retains mark and state
+PASS SELL_MUSTARD reachable from category and paging
+PASS SELL_MUSTARD card select cancel reselect
+PASS SELL_MUSTARD preview exact debit
+PASS SELL_MUSTARD ghost draws at site and clears
+PASS SELL_MUSTARD ghost toggles without mutation
+PASS SELL_MUSTARD hammer effect once
+PASS SELL_MUSTARD cash wood tokens settled
+PASS SELL_MUSTARD Bengali failure retains mark and state
+PASS SELL_FISH reachable from category and paging
+PASS SELL_FISH card select cancel reselect
+PASS SELL_FISH preview exact debit
+PASS SELL_FISH ghost draws at site and clears
+PASS SELL_FISH ghost toggles without mutation
+PASS SELL_FISH hammer effect once
+PASS SELL_FISH cash wood tokens settled
+PASS SELL_FISH Bengali failure retains mark and state
+PASS SELL_WOOD reachable from category and paging
+PASS SELL_WOOD card select cancel reselect
+PASS SELL_WOOD preview exact debit
+PASS SELL_WOOD ghost draws at site and clears
+PASS SELL_WOOD ghost toggles without mutation
+PASS SELL_WOOD hammer effect once
+PASS SELL_WOOD cash wood tokens settled
+PASS SELL_WOOD Bengali failure retains mark and state
+PASS SELL_FRUIT reachable from category and paging
+PASS SELL_FRUIT card select cancel reselect
+PASS SELL_FRUIT preview exact debit
+PASS SELL_FRUIT ghost draws at site and clears
+PASS SELL_FRUIT ghost toggles without mutation
+PASS SELL_FRUIT hammer effect once
+PASS SELL_FRUIT cash wood tokens settled
+PASS SELL_FRUIT Bengali failure retains mark and state
+PASS COMPOST reachable from category and paging
+PASS COMPOST card select cancel reselect
+PASS COMPOST preview exact debit
+PASS COMPOST ghost draws at site and clears
+PASS COMPOST ghost toggles without mutation
+PASS COMPOST hammer effect once
+PASS COMPOST cash wood tokens settled
+PASS COMPOST Bengali failure retains mark and state
+PASS MULCH reachable from category and paging
+PASS MULCH card select cancel reselect
+PASS MULCH preview exact debit
+PASS MULCH ghost draws at site and clears
+PASS MULCH ghost toggles without mutation
+PASS MULCH hammer effect once
+PASS MULCH cash wood tokens settled
+PASS MULCH Bengali failure retains mark and state
+PASS DRAIN reachable from category and paging
+PASS DRAIN card select cancel reselect
+PASS DRAIN preview exact debit
+PASS DRAIN ghost draws at site and clears
+PASS DRAIN ghost toggles without mutation
+PASS DRAIN hammer effect once
+PASS DRAIN cash wood tokens settled
+PASS DRAIN Bengali failure retains mark and state
+PASS PROP reachable from category and paging
+PASS PROP card select cancel reselect
+PASS PROP preview exact debit
+PASS PROP ghost draws at site and clears
+PASS PROP ghost toggles without mutation
+PASS PROP hammer effect once
+PASS PROP cash wood tokens settled
+PASS PROP Bengali failure retains mark and state
+PASS PRUNE reachable from category and paging
+PASS PRUNE card select cancel reselect
+PASS PRUNE preview exact debit
+PASS PRUNE ghost draws at site and clears
+PASS PRUNE ghost toggles without mutation
+PASS PRUNE hammer effect once
+PASS PRUNE cash wood tokens settled
+PASS PRUNE Bengali failure retains mark and state
+PASS PICK reachable from category and paging
+PASS PICK card select cancel reselect
+PASS PICK preview exact debit
+PASS PICK ghost draws at site and clears
+PASS PICK ghost toggles without mutation
+PASS PICK hammer effect once
+PASS PICK cash wood tokens settled
+PASS PICK Bengali failure retains mark and state
+PASS WEED reachable from category and paging
+PASS WEED card select cancel reselect
+PASS WEED preview exact debit
+PASS WEED ghost draws at site and clears
+PASS WEED ghost toggles without mutation
+PASS WEED hammer effect once
+PASS WEED cash wood tokens settled
+PASS WEED Bengali failure retains mark and state
+PASS FEED reachable from category and paging
+PASS FEED card select cancel reselect
+PASS FEED preview exact debit
+PASS FEED ghost draws at site and clears
+PASS FEED ghost toggles without mutation
+PASS FEED hammer effect once
+PASS FEED cash wood tokens settled
+PASS FEED Bengali failure retains mark and state
+PASS HEAL reachable from category and paging
+PASS HEAL card select cancel reselect
+PASS HEAL preview exact debit
+PASS HEAL ghost draws at site and clears
+PASS HEAL ghost toggles without mutation
+PASS HEAL hammer effect once
+PASS HEAL cash wood tokens settled
+PASS HEAL Bengali failure retains mark and state
+PASS LESSON reachable from category and paging
+PASS LESSON card select cancel reselect
+PASS LESSON preview exact debit
+PASS LESSON ghost draws at site and clears
+PASS LESSON ghost toggles without mutation
+PASS LESSON hammer effect once
+PASS LESSON cash wood tokens settled
+PASS LESSON Bengali failure retains mark and state
+PASS PATH reachable from category and paging
+PASS PATH card select cancel reselect
+PASS PATH preview exact debit
+PASS PATH ghost draws at site and clears
+PASS PATH ghost toggles without mutation
+PASS PATH hammer effect once
+PASS PATH cash wood tokens settled
+PASS PATH Bengali failure retains mark and state
+PASS LANTERN reachable from category and paging
+PASS LANTERN card select cancel reselect
+PASS LANTERN preview exact debit
+PASS LANTERN ghost draws at site and clears
+PASS LANTERN ghost toggles without mutation
+PASS LANTERN hammer effect once
+PASS LANTERN cash wood tokens settled
+PASS LANTERN Bengali failure retains mark and state
+PASS REMOVE reachable from category and paging
+PASS REMOVE card select cancel reselect
+PASS REMOVE preview exact debit
+PASS REMOVE ghost draws at site and clears
+PASS REMOVE ghost toggles without mutation
+PASS REMOVE hammer effect once
+PASS REMOVE cash wood tokens settled
+PASS REMOVE Bengali failure retains mark and state
+PASS JUTE reachable from category and paging
+PASS JUTE card select cancel reselect
+PASS JUTE preview exact debit
+PASS JUTE ghost draws at site and clears
+PASS JUTE ghost toggles without mutation
+PASS JUTE hammer effect once
+PASS JUTE cash wood tokens settled
+PASS JUTE Bengali failure retains mark and state
+PASS SUGARCANE reachable from category and paging
+PASS SUGARCANE card select cancel reselect
+PASS SUGARCANE preview exact debit
+PASS SUGARCANE ghost draws at site and clears
+PASS SUGARCANE ghost toggles without mutation
+PASS SUGARCANE hammer effect once
+PASS SUGARCANE cash wood tokens settled
+PASS SUGARCANE Bengali failure retains mark and state
+PASS BANANA reachable from category and paging
+PASS BANANA card select cancel reselect
+PASS BANANA preview exact debit
+PASS BANANA ghost draws at site and clears
+PASS BANANA ghost toggles without mutation
+PASS BANANA hammer effect once
+PASS BANANA cash wood tokens settled
+PASS BANANA Bengali failure retains mark and state
+PASS ONION reachable from category and paging
+PASS ONION card select cancel reselect
+PASS ONION preview exact debit
+PASS ONION ghost draws at site and clears
+PASS ONION ghost toggles without mutation
+PASS ONION hammer effect once
+PASS ONION cash wood tokens settled
+PASS ONION Bengali failure retains mark and state
+PASS CHILLI reachable from category and paging
+PASS CHILLI card select cancel reselect
+PASS CHILLI preview exact debit
+PASS CHILLI ghost draws at site and clears
+PASS CHILLI ghost toggles without mutation
+PASS CHILLI hammer effect once
+PASS CHILLI cash wood tokens settled
+PASS CHILLI Bengali failure retains mark and state
+PASS LENTIL reachable from category and paging
+PASS LENTIL card select cancel reselect
+PASS LENTIL preview exact debit
+PASS LENTIL ghost draws at site and clears
+PASS LENTIL ghost toggles without mutation
+PASS LENTIL hammer effect once
+PASS LENTIL cash wood tokens settled
+PASS LENTIL Bengali failure retains mark and state
+PASS SESAME reachable from category and paging
+PASS SESAME card select cancel reselect
+PASS SESAME preview exact debit
+PASS SESAME ghost draws at site and clears
+PASS SESAME ghost toggles without mutation
+PASS SESAME hammer effect once
+PASS SESAME cash wood tokens settled
+PASS SESAME Bengali failure retains mark and state
+PASS MAIZE reachable from category and paging
+PASS MAIZE card select cancel reselect
+PASS MAIZE preview exact debit
+PASS MAIZE ghost draws at site and clears
+PASS MAIZE ghost toggles without mutation
+PASS MAIZE hammer effect once
+PASS MAIZE cash wood tokens settled
+PASS MAIZE Bengali failure retains mark and state
+PASS POTATO reachable from category and paging
+PASS POTATO card select cancel reselect
+PASS POTATO preview exact debit
+PASS POTATO ghost draws at site and clears
+PASS POTATO ghost toggles without mutation
+PASS POTATO hammer effect once
+PASS POTATO cash wood tokens settled
+PASS POTATO Bengali failure retains mark and state
+PASS MANGO reachable from category and paging
+PASS MANGO card select cancel reselect
+PASS MANGO preview exact debit
+PASS MANGO ghost draws at site and clears
+PASS MANGO ghost toggles without mutation
+PASS MANGO hammer effect once
+PASS MANGO cash wood tokens settled
+PASS MANGO Bengali failure retains mark and state
+PASS JACKFRUIT reachable from category and paging
+PASS JACKFRUIT card select cancel reselect
+PASS JACKFRUIT preview exact debit
+PASS JACKFRUIT ghost draws at site and clears
+PASS JACKFRUIT ghost toggles without mutation
+PASS JACKFRUIT hammer effect once
+PASS JACKFRUIT cash wood tokens settled
+PASS JACKFRUIT Bengali failure retains mark and state
+PASS COCONUT reachable from category and paging
+PASS COCONUT card select cancel reselect
+PASS COCONUT preview exact debit
+PASS COCONUT ghost draws at site and clears
+PASS COCONUT ghost toggles without mutation
+PASS COCONUT hammer effect once
+PASS COCONUT cash wood tokens settled
+PASS COCONUT Bengali failure retains mark and state
+PASS BETEL reachable from category and paging
+PASS BETEL card select cancel reselect
+PASS BETEL preview exact debit
+PASS BETEL ghost draws at site and clears
+PASS BETEL ghost toggles without mutation
+PASS BETEL hammer effect once
+PASS BETEL cash wood tokens settled
+PASS BETEL Bengali failure retains mark and state
+PASS BAMBOO reachable from category and paging
+PASS BAMBOO card select cancel reselect
+PASS BAMBOO preview exact debit
+PASS BAMBOO ghost draws at site and clears
+PASS BAMBOO ghost toggles without mutation
+PASS BAMBOO hammer effect once
+PASS BAMBOO cash wood tokens settled
+PASS BAMBOO Bengali failure retains mark and state
+PASS SHIMUL reachable from category and paging
+PASS SHIMUL card select cancel reselect
+PASS SHIMUL preview exact debit
+PASS SHIMUL ghost draws at site and clears
+PASS SHIMUL ghost toggles without mutation
+PASS SHIMUL hammer effect once
+PASS SHIMUL cash wood tokens settled
+PASS SHIMUL Bengali failure retains mark and state
+PASS KRISHNACHURA reachable from category and paging
+PASS KRISHNACHURA card select cancel reselect
+PASS KRISHNACHURA preview exact debit
+PASS KRISHNACHURA ghost draws at site and clears
+PASS KRISHNACHURA ghost toggles without mutation
+PASS KRISHNACHURA hammer effect once
+PASS KRISHNACHURA cash wood tokens settled
+PASS KRISHNACHURA Bengali failure retains mark and state
+PASS HIJOL reachable from category and paging
+PASS HIJOL card select cancel reselect
+PASS HIJOL preview exact debit
+PASS HIJOL ghost draws at site and clears
+PASS HIJOL ghost toggles without mutation
+PASS HIJOL hammer effect once
+PASS HIJOL cash wood tokens settled
+PASS HIJOL Bengali failure retains mark and state
+PASS TAL reachable from category and paging
+PASS TAL card select cancel reselect
+PASS TAL preview exact debit
+PASS TAL ghost draws at site and clears
+PASS TAL ghost toggles without mutation
+PASS TAL hammer effect once
+PASS TAL cash wood tokens settled
+PASS TAL Bengali failure retains mark and state
+PASS CANAL reachable from category and paging
+PASS CANAL card select cancel reselect
+PASS CANAL preview exact debit
+PASS CANAL ghost draws at site and clears
+PASS CANAL ghost toggles without mutation
+PASS CANAL hammer effect once
+PASS CANAL cash wood tokens settled
+PASS CANAL Bengali failure retains mark and state
+PASS BANKBLDG reachable from category and paging
+PASS BANKBLDG card select cancel reselect
+PASS BANKBLDG preview exact debit
+PASS BANKBLDG ghost draws at site and clears
+PASS BANKBLDG ghost toggles without mutation
+PASS BANKBLDG hammer effect once
+PASS BANKBLDG cash wood tokens settled
+PASS BANKBLDG Bengali failure retains mark and state
+PASS SOLARPLANT reachable from category and paging
+PASS SOLARPLANT card select cancel reselect
+PASS SOLARPLANT preview exact debit
+PASS SOLARPLANT ghost draws at site and clears
+PASS SOLARPLANT ghost toggles without mutation
+PASS SOLARPLANT hammer effect once
+PASS SOLARPLANT cash wood tokens settled
+PASS SOLARPLANT Bengali failure retains mark and state
+PASS BANK_DEPOSIT reachable from category and paging
+PASS BANK_DEPOSIT card select cancel reselect
+PASS BANK_DEPOSIT preview exact debit
+PASS BANK_DEPOSIT ghost draws at site and clears
+PASS BANK_DEPOSIT ghost toggles without mutation
+PASS BANK_DEPOSIT hammer effect once
+PASS BANK_DEPOSIT cash wood tokens settled
+PASS BANK_DEPOSIT Bengali failure retains mark and state
+PASS BANK_WITHDRAW reachable from category and paging
+PASS BANK_WITHDRAW card select cancel reselect
+PASS BANK_WITHDRAW preview exact debit
+PASS BANK_WITHDRAW ghost draws at site and clears
+PASS BANK_WITHDRAW ghost toggles without mutation
+PASS BANK_WITHDRAW hammer effect once
+PASS BANK_WITHDRAW cash wood tokens settled
+PASS BANK_WITHDRAW Bengali failure retains mark and state
+PASS BANK_BORROW reachable from category and paging
+PASS BANK_BORROW card select cancel reselect
+PASS BANK_BORROW preview exact debit
+PASS BANK_BORROW ghost draws at site and clears
+PASS BANK_BORROW ghost toggles without mutation
+PASS BANK_BORROW hammer effect once
+PASS BANK_BORROW cash wood tokens settled
+PASS BANK_BORROW Bengali failure retains mark and state
+PASS BANK_REPAY reachable from category and paging
+PASS BANK_REPAY card select cancel reselect
+PASS BANK_REPAY preview exact debit
+PASS BANK_REPAY ghost draws at site and clears
+PASS BANK_REPAY ghost toggles without mutation
+PASS BANK_REPAY hammer effect once
+PASS BANK_REPAY cash wood tokens settled
+PASS BANK_REPAY Bengali failure retains mark and state
+PASS BOAT_BUY reachable from category and paging
+PASS BOAT_BUY card select cancel reselect
+PASS BOAT_BUY preview exact debit
+PASS BOAT_BUY ghost draws at site and clears
+PASS BOAT_BUY ghost toggles without mutation
+PASS BOAT_BUY hammer effect once
+PASS BOAT_BUY cash wood tokens settled
+PASS BOAT_BUY Bengali failure retains mark and state
+PASS BOAT_SEND reachable from category and paging
+PASS BOAT_SEND card select cancel reselect
+PASS BOAT_SEND preview exact debit
+PASS cargo quotes quantity
+PASS BOAT_SEND ghost draws at site and clears
+PASS BOAT_SEND ghost toggles without mutation
+PASS BOAT_SEND hammer effect once
+PASS BOAT_SEND cash wood tokens settled
+PASS BOAT_SEND Bengali failure retains mark and state
+PASS SELL_JUTE reachable from category and paging
+PASS SELL_JUTE card select cancel reselect
+PASS SELL_JUTE preview exact debit
+PASS SELL_JUTE ghost draws at site and clears
+PASS SELL_JUTE ghost toggles without mutation
+PASS SELL_JUTE hammer effect once
+PASS SELL_JUTE cash wood tokens settled
+PASS SELL_JUTE Bengali failure retains mark and state
+PASS SELL_SUGARCANE reachable from category and paging
+PASS SELL_SUGARCANE card select cancel reselect
+PASS SELL_SUGARCANE preview exact debit
+PASS SELL_SUGARCANE ghost draws at site and clears
+PASS SELL_SUGARCANE ghost toggles without mutation
+PASS SELL_SUGARCANE hammer effect once
+PASS SELL_SUGARCANE cash wood tokens settled
+PASS SELL_SUGARCANE Bengali failure retains mark and state
+PASS SELL_BANANA reachable from category and paging
+PASS SELL_BANANA card select cancel reselect
+PASS SELL_BANANA preview exact debit
+PASS SELL_BANANA ghost draws at site and clears
+PASS SELL_BANANA ghost toggles without mutation
+PASS SELL_BANANA hammer effect once
+PASS SELL_BANANA cash wood tokens settled
+PASS SELL_BANANA Bengali failure retains mark and state
+PASS SELL_ONION reachable from category and paging
+PASS SELL_ONION card select cancel reselect
+PASS SELL_ONION preview exact debit
+PASS SELL_ONION ghost draws at site and clears
+PASS SELL_ONION ghost toggles without mutation
+PASS SELL_ONION hammer effect once
+PASS SELL_ONION cash wood tokens settled
+PASS SELL_ONION Bengali failure retains mark and state
+PASS SELL_CHILLI reachable from category and paging
+PASS SELL_CHILLI card select cancel reselect
+PASS SELL_CHILLI preview exact debit
+PASS SELL_CHILLI ghost draws at site and clears
+PASS SELL_CHILLI ghost toggles without mutation
+PASS SELL_CHILLI hammer effect once
+PASS SELL_CHILLI cash wood tokens settled
+PASS SELL_CHILLI Bengali failure retains mark and state
+PASS SELL_LENTIL reachable from category and paging
+PASS SELL_LENTIL card select cancel reselect
+PASS SELL_LENTIL preview exact debit
+PASS SELL_LENTIL ghost draws at site and clears
+PASS SELL_LENTIL ghost toggles without mutation
+PASS SELL_LENTIL hammer effect once
+PASS SELL_LENTIL cash wood tokens settled
+PASS SELL_LENTIL Bengali failure retains mark and state
+PASS SELL_SESAME reachable from category and paging
+PASS SELL_SESAME card select cancel reselect
+PASS SELL_SESAME preview exact debit
+PASS SELL_SESAME ghost draws at site and clears
+PASS SELL_SESAME ghost toggles without mutation
+PASS SELL_SESAME hammer effect once
+PASS SELL_SESAME cash wood tokens settled
+PASS SELL_SESAME Bengali failure retains mark and state
+PASS SELL_MAIZE reachable from category and paging
+PASS SELL_MAIZE card select cancel reselect
+PASS SELL_MAIZE preview exact debit
+PASS SELL_MAIZE ghost draws at site and clears
+PASS SELL_MAIZE ghost toggles without mutation
+PASS SELL_MAIZE hammer effect once
+PASS SELL_MAIZE cash wood tokens settled
+PASS SELL_MAIZE Bengali failure retains mark and state
+PASS SELL_POTATO reachable from category and paging
+PASS SELL_POTATO card select cancel reselect
+PASS SELL_POTATO preview exact debit
+PASS SELL_POTATO ghost draws at site and clears
+PASS SELL_POTATO ghost toggles without mutation
+PASS SELL_POTATO hammer effect once
+PASS SELL_POTATO cash wood tokens settled
+PASS SELL_POTATO Bengali failure retains mark and state
+PASS FUND_DONATE reachable from category and paging
+PASS FUND_DONATE card select cancel reselect
+PASS FUND_DONATE preview exact debit
+PASS FUND_DONATE ghost draws at site and clears
+PASS FUND_DONATE ghost toggles without mutation
+PASS FUND_DONATE hammer effect once
+PASS FUND_DONATE cash wood tokens settled
+PASS FUND_DONATE Bengali failure retains mark and state
+PASS FUND_PROJECT reachable from category and paging
+PASS FUND_PROJECT card select cancel reselect
+PASS FUND_PROJECT preview exact debit
+PASS project quotes fund
+PASS FUND_PROJECT ghost draws at site and clears
+PASS FUND_PROJECT ghost toggles without mutation
+PASS FUND_PROJECT hammer effect once
+PASS FUND_PROJECT cash wood tokens settled
+PASS FUND_PROJECT Bengali failure retains mark and state
+PASS TRAIN reachable from category and paging
+PASS TRAIN card select cancel reselect
+PASS TRAIN preview exact debit
+PASS course quotes family fee
+PASS TRAIN ghost draws at site and clears
+PASS TRAIN ghost toggles without mutation
+PASS TRAIN hammer effect once
+PASS TRAIN cash wood tokens settled
+PASS TRAIN Bengali failure retains mark and state
+PASS PREPARE reachable from category and paging
+PASS PREPARE card select cancel reselect
+PASS PREPARE preview exact debit
+PASS disaster quotes rice
+PASS PREPARE ghost draws at site and clears
+PASS PREPARE ghost toggles without mutation
+PASS PREPARE hammer effect once
+PASS PREPARE cash wood tokens settled
+PASS PREPARE Bengali failure retains mark and state
+PASS NEIGHBOR_TRADE reachable from category and paging
+PASS NEIGHBOR_TRADE card select cancel reselect
+PASS NEIGHBOR_TRADE preview exact debit
+PASS NEIGHBOR_TRADE ghost draws at site and clears
+PASS NEIGHBOR_TRADE ghost toggles without mutation
+PASS NEIGHBOR_TRADE hammer effect once
+PASS NEIGHBOR_TRADE cash wood tokens settled
+PASS NEIGHBOR_TRADE Bengali failure retains mark and state
+PASS daily local midnight boundary
+PASS daily DST spring and fall match older saves
+PASS earned tokens insufficient leaves mood and balance
+PASS day four pays real lamp without promo
+PASS earned tokens consumed once
+PASS daily reward day 1
+PASS daily reward day 2
+PASS daily reward day 3
+PASS daily reward day 4
+PASS daily reward day 5
+PASS daily reward day 6
+PASS daily reward day 7
+PASS daily reward day 8
+PASS daily gap resets and simultaneous claims pay once
+PASS promos stack exactly with rewards
+PASS first badge grants ten
+PASS saved badge has no duplicate award
+PASS festival once through reload
+PASS next year's festival
+PASS one main quest pays once
+PASS own trade pays on return once
+PASS no boat income no award
+PASS imports and completely lost cargo earn nothing
+PASS neighbour export awards on return once
+PASS promo form passes input to simulation and requests redraw and save on success
+PASS promo baseline balances tokens=0 taka=1500
+PASS promo baseline HUD 💰 টাকা ১৫০০ and 🪙 টোকেন ০
+PASS promo baseline HUD 💰 Taka 1500 and 🪙 Tokens 0
+PASS SABBIR #1 accepted with correct amount
+PASS SABBIR #1 live balances tokens=2222 taka=1500
+PASS SABBIR #1 live HUD 💰 টাকা ১৫০০ and 🪙 টোকেন ২২২২
+PASS SABBIR #1 live HUD 💰 Taka 1500 and 🪙 Tokens 2222
+PASS SABBIR #1 disk cash=1500 tokens=2222 reserve=0
+PASS SABBIR #1 fresh load from primary
+PASS SABBIR #1 loaded balances tokens=2222 taka=1500
+PASS SABBIR #1 loaded HUD 💰 টাকা ১৫০০ and 🪙 টোকেন ২২২২
+PASS SABBIR #1 loaded HUD 💰 Taka 1500 and 🪙 Tokens 2222
+PASS SABBIR74 #1 accepted with correct amount
+PASS SABBIR74 #1 live balances tokens=2222 taka=11499
+PASS SABBIR74 #1 live HUD 💰 টাকা ১১৪৯৯ and 🪙 টোকেন ২২২২
+PASS SABBIR74 #1 live HUD 💰 Taka 11499 and 🪙 Tokens 2222
+PASS SABBIR74 #1 disk cash=11499 tokens=2222 reserve=0
+PASS SABBIR74 #1 fresh load from primary
+PASS SABBIR74 #1 loaded balances tokens=2222 taka=11499
+PASS SABBIR74 #1 loaded HUD 💰 টাকা ১১৪৯৯ and 🪙 টোকেন ২২২২
+PASS SABBIR74 #1 loaded HUD 💰 Taka 11499 and 🪙 Tokens 2222
+PASS SABBIR #2 accepted with correct amount
+PASS SABBIR #2 live balances tokens=4444 taka=11499
+PASS SABBIR #2 live HUD 💰 টাকা ১১৪৯৯ and 🪙 টোকেন ৪৪৪৪
+PASS SABBIR #2 live HUD 💰 Taka 11499 and 🪙 Tokens 4444
+PASS SABBIR #2 disk cash=11499 tokens=4444 reserve=0
+PASS SABBIR #2 fresh load from primary
+PASS SABBIR #2 loaded balances tokens=4444 taka=11499
+PASS SABBIR #2 loaded HUD 💰 টাকা ১১৪৯৯ and 🪙 টোকেন ৪৪৪৪
+PASS SABBIR #2 loaded HUD 💰 Taka 11499 and 🪙 Tokens 4444
+PASS SABBIR74 #2 accepted with correct amount
+PASS SABBIR74 #2 live balances tokens=4444 taka=21498
+PASS SABBIR74 #2 live HUD 💰 টাকা ২১৪৯৮ and 🪙 টোকেন ৪৪৪৪
+PASS SABBIR74 #2 live HUD 💰 Taka 21498 and 🪙 Tokens 4444
+PASS SABBIR74 #2 disk cash=21498 tokens=4444 reserve=0
+PASS SABBIR74 #2 fresh load from primary
+PASS SABBIR74 #2 loaded balances tokens=4444 taka=21498
+PASS SABBIR74 #2 loaded HUD 💰 টাকা ২১৪৯৮ and 🪙 টোকেন ৪৪৪৪
+PASS SABBIR74 #2 loaded HUD 💰 Taka 21498 and 🪙 Tokens 4444
+PASS SABBIR #3 accepted with correct amount
+PASS SABBIR #3 live balances tokens=6666 taka=21498
+PASS SABBIR #3 live HUD 💰 টাকা ২১৪৯৮ and 🪙 টোকেন ৬৬৬৬
+PASS SABBIR #3 live HUD 💰 Taka 21498 and 🪙 Tokens 6666
+PASS SABBIR #3 disk cash=21498 tokens=6666 reserve=0
+PASS SABBIR #3 fresh load from primary
+PASS SABBIR #3 loaded balances tokens=6666 taka=21498
+PASS SABBIR #3 loaded HUD 💰 টাকা ২১৪৯৮ and 🪙 টোকেন ৬৬৬৬
+PASS SABBIR #3 loaded HUD 💰 Taka 21498 and 🪙 Tokens 6666
+PASS SABBIR74 #3 accepted with correct amount
+PASS SABBIR74 #3 live balances tokens=6666 taka=31497
+PASS SABBIR74 #3 live HUD 💰 টাকা ৩১৪৯৭ and 🪙 টোকেন ৬৬৬৬
+PASS SABBIR74 #3 live HUD 💰 Taka 31497 and 🪙 Tokens 6666
+PASS SABBIR74 #3 disk cash=31497 tokens=6666 reserve=0
+PASS SABBIR74 #3 fresh load from primary
+PASS SABBIR74 #3 loaded balances tokens=6666 taka=31497
+PASS SABBIR74 #3 loaded HUD 💰 টাকা ৩১৪৯৭ and 🪙 টোকেন ৬৬৬৬
+PASS SABBIR74 #3 loaded HUD 💰 Taka 31497 and 🪙 Tokens 6666
+PASS SABBIR74 #4 accepted with correct amount
+PASS SABBIR74 #4 live balances tokens=6666 taka=10009999
+PASS SABBIR74 #4 live HUD 💰 টাকা ১০০০৯৯৯৯ and 🪙 টোকেন ৬৬৬৬
+PASS SABBIR74 #4 live HUD 💰 Taka 10009999 and 🪙 Tokens 6666
+PASS SABBIR74 #4 disk cash=10000000 tokens=6666 reserve=9999
+PASS SABBIR74 #4 fresh load from primary
+PASS SABBIR74 #4 loaded balances tokens=6666 taka=10009999
+PASS SABBIR74 #4 loaded HUD 💰 টাকা ১০০০৯৯৯৯ and 🪙 টোকেন ৬৬৬৬
+PASS SABBIR74 #4 loaded HUD 💰 Taka 10009999 and 🪙 Tokens 6666
+PASS SABBIR74 #5 accepted with correct amount
+PASS SABBIR74 #5 live balances tokens=6666 taka=10019998
+PASS SABBIR74 #5 live HUD 💰 টাকা ১০০১৯৯৯৮ and 🪙 টোকেন ৬৬৬৬
+PASS SABBIR74 #5 live HUD 💰 Taka 10019998 and 🪙 Tokens 6666
+PASS SABBIR74 #5 disk cash=10000000 tokens=6666 reserve=19998
+PASS SABBIR74 #5 fresh load from primary
+PASS SABBIR74 #5 loaded balances tokens=6666 taka=10019998
+PASS SABBIR74 #5 loaded HUD 💰 টাকা ১০০১৯৯৯৮ and 🪙 টোকেন ৬৬৬৬
+PASS SABBIR74 #5 loaded HUD 💰 Taka 10019998 and 🪙 Tokens 6666
+PASS 20 rapid pairs live balances tokens=51106 taka=10219978
+PASS 20 rapid pairs live HUD 💰 টাকা ১০২১৯৯৭৮ and 🪙 টোকেন ৫১১০৬
+PASS 20 rapid pairs live HUD 💰 Taka 10219978 and 🪙 Tokens 51106
+PASS 20 rapid pairs disk cash=10000000 tokens=51106 reserve=219978
+PASS 20 rapid pairs fresh load from primary
+PASS 20 rapid pairs loaded balances tokens=51106 taka=10219978
+PASS 20 rapid pairs loaded HUD 💰 টাকা ১০২১৯৯৭৮ and 🪙 টোকেন ৫১১০৬
+PASS 20 rapid pairs loaded HUD 💰 Taka 10219978 and 🪙 Tokens 51106
+ALL TESTS PASSED

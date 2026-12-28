@@ -9,8 +9,8 @@ package com.sabbir.sonargram
  * হার্ডকোড লেখা পর্দায় থাকে না।
  */
 object Official {
-    const val VERSION_NAME = "1.2.8"
-    const val VERSION_CODE = 24
+    const val VERSION_NAME = "1.2.9"
+    const val VERSION_CODE = 25
     const val SAVE_SLOT_COUNT = 3
 
     /** v1.2.3: ক্যামেরা জুমের খাঁটি হিসাব (JVM-টেস্টযোগ্য)। জুমে

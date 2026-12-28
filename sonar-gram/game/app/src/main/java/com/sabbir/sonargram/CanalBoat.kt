@@ -30,13 +30,13 @@ class CanalBoat {
     fun freight() = if (cargo>0 && !sailing) 0 else FEE
     fun quote(g: GameState) = if (cargo>0) payout else Economy.currentPrice(g,Good.RICE)*6
     private fun tr(g: GameState,b: String,e: String) = if (L10n.isEn(g)) e else b
-    private fun wet(g: GameState,i: Int): Boolean {
+    internal fun wet(g: GameState,i: Int): Boolean {
         val type = g.tiles[i/W][i%W].type
         return type==TileType.WATER || type==TileType.POND || g.v12.flowing(g,i)
     }
     private fun port(b: Building?) = b!=null && b.progress>=1f &&
         (b.type==BuildingType.MARKET || b.type==BuildingType.GHAT)
-    private fun landing(g: GameState,i: Int): Boolean {
+    internal fun landing(g: GameState,i: Int): Boolean {
         val x = i%W; val y = i/W
         return port(g.buildingAt(x-1,y)) || port(g.buildingAt(x+1,y)) ||
             port(g.buildingAt(x,y-1)) || port(g.buildingAt(x,y+1))
@@ -44,10 +44,10 @@ class CanalBoat {
     internal fun plan(g: GameState,start: Int): IntArray? {
         val stops = BooleanArray(N); val blocked = BooleanArray(N)
         for (b in g.buildings) {
-            blocked[V12.idx(b.x,b.y)] = true
+            b.area.cells(b.x,b.y) { x,y -> if(g.tile(x,y)!=null) blocked[V12.idx(x,y)]=true }
             if (!port(b)) continue
             fun mark(x: Int,y: Int) { if (g.tile(x,y)!=null) stops[V12.idx(x,y)] = true }
-            mark(b.x-1,b.y); mark(b.x+1,b.y); mark(b.x,b.y-1); mark(b.x,b.y+1)
+            b.area.perimeter(b.x,b.y) { x,y -> mark(x,y) }
         }
         // Raised footbridge decks are fixtures, not water-blocking buildings.
         return waterPath(start,{ !blocked[it] && wet(g,it) },{ it!=start && stops[it] })

@@ -18,7 +18,7 @@ class WeatherPhysics(private val g: GameState,capacity: Int = 180) {
         private set
     // Spatial gust travels across the map. Local stream direction turns with it.
     private val gustLine = FloatArray(GameState.W+GameState.H)
-    private fun local(x: Int,y: Int) = gustLine[x.coerceIn(0,63)+y.coerceIn(0,47)]
+    private fun local(x: Int,y: Int) = gustLine[x.coerceIn(0,GameState.W-1)+y.coerceIn(0,GameState.H-1)]
     fun east(x: Int,y: Int) = windX+local(x,y)*(.12f*windX-.08f*windY)
     fun south(x: Int,y: Int) = windY+local(x,y)*(.12f*windY+.08f*windX)
     fun lean(x: Int,y: Int) = if (g.tile(x,y)==null) 0f else tilt[y*GameState.W+x] // radians
@@ -44,8 +44,8 @@ class WeatherPhysics(private val g: GameState,capacity: Int = 180) {
         internal fun start(smoke: Boolean,a: Float,b: Float,s: Float) {
             kind = if (smoke) Kind.SMOKE else Kind.DROP
             seed = finiteClamp(s,0f,0f,1f)
-            x = finiteClamp(a,32f,0f,64f)
-            y = finiteClamp(b,24f,0f,48f)
+            x = finiteClamp(a,64f,0f,128f)
+            y = finiteClamp(b,48f,0f,96f)
             z = if (smoke) 0f else 3f+3f*seed
             vz = if (smoke) .65f else -9f
             vx = windX*(if (smoke) .012f else .18f)
@@ -116,7 +116,9 @@ class WeatherPhysics(private val g: GameState,capacity: Int = 180) {
             val sinTime = sin(phase*3f)
             val cosTime = cos(phase*3f)
             // Nature.updateMud owns moisture at simulation speed.
-            for (row in g.tiles) for (t in row) {
+            val top=(g.viewCentreY-g.viewTilesH*.5f-4).toInt().coerceIn(0,GameState.H-1)
+            val bottom=(g.viewCentreY+g.viewTilesH*.5f+4).toInt().coerceIn(top,GameState.H-1)
+            for (y in top..bottom) for (t in g.tiles[y]) {
                 val i = t.y*GameState.W+t.x
                 if (!t.tree && t.type!=TileType.GRASS && !(t.type==TileType.FARM && t.crop>=0f)) {
                     tilt[i] = 0f; omega[i] = 0f; continue

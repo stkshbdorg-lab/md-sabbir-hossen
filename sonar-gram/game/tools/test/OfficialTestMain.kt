@@ -14,8 +14,8 @@ fun officialTests() {
     g.charName = "সোনার চর"; g.playerName = "সাব্বির"
 
     // ---- সংস্করণ ও অ্যাভাটার ----
-    check("F version 1.2.8 code 24",
-        Official.VERSION_NAME == "1.2.8" && Official.VERSION_CODE == 24)
+    check("F version 1.2.9 code 25",
+        Official.VERSION_NAME == "1.2.9" && Official.VERSION_CODE == 25)
     check("F 8 avatars, ids 0..7, bilingual names",
         Official.AVATARS.size == 8 &&
             Official.AVATARS.map { it.id } == (0..7).toList() &&

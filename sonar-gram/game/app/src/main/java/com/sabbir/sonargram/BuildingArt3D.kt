@@ -184,6 +184,8 @@ internal class BuildingArt3D(private val ink: CharInk,private val style: Buildin
             plane(inkBlue,26f,-14f,37f,-20f,37f,-h-1,26f,-h+5)
             plane(glass,27f,-16f,36f,-21f,36f,-h+1,27f,-h+6)
             segment(31f,-17f,31f,-h+4,trim,1.4f)
+            segment(27f,-23f,36f,-28f,trim,1f)
+            segment(27f,-18f,30f,-21f,chalk,.7f,145)
             segment(25f,-14f,38f,-21f,trim,2f)
             glow(31f,-25f,17f,(lamp*120).toInt())
         }
@@ -199,6 +201,8 @@ internal class BuildingArt3D(private val ink: CharInk,private val style: Buildin
                 portal(-30f,10f,trim,false,false); portal(6f,10f,trim,false,false)
                 plane(0xad916f,-22f,-6f,-4f,-4f,-13f,2f,-32f,0f)
                 segment(-29f,-1f,-12f,.7f,chalk,1.5f)
+                oval(-8f,-16f,1.2f,1.2f,gold)
+                for(i in 0..2) segment(-26f+i*2,-3f-i*2,-9f+i*2,-1f-i*2,wood,.7f,180)
                 if (tier>1 || school) {
                     segment(-45f,-2f,-45f,-h+1,trim,2.8f); segment(15f,4f,15f,-h+6,trim,2.8f)
                     for (i in 0..3) segment(-45f+i*4,-2f,-45f+i*4,-10f,trim,1.4f)
@@ -223,6 +227,10 @@ internal class BuildingArt3D(private val ink: CharInk,private val style: Buildin
                         else tinRoofs[(seed ushr 7) % 4]
             }
             roof(roof,straw,tier==3 && !shed)
+            if(q>0) for(i in 0..9) {
+                val x=-39f+6*i
+                oval(x,-h+x*.1f,.7f,.6f,chalk,182)
+            }
             if (t == BuildingType.BANK) {
                 for (x in -36..12 step 16) {
                     segment(x+1f,0f,x+1f,-h+6,0x926d46,6f)

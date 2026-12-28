@@ -72,7 +72,7 @@ fun saveTests() {
     check2("old save migrated", g?.migrated == true)
     check2("old buildings/villagers preserved", g?.buildings?.size == 6 && g?.villagers?.size == 8)
     check2("old village centred (tent offset +12,+9)",
-        g?.buildings?.any { it.type == BuildingType.TENT && it.x == 31 && it.y == 23 } == true)
+        g?.buildings?.any { it.type == BuildingType.TENT && it.x == 62 && it.y == 46 } == true)
     check2("ripe crop preserved through migration", (g?.ripeTiles() ?: 0) >= 4)
     if (g != null) {
         Simulation.updatePrices(g); Simulation.refreshNeeds(g)
@@ -135,8 +135,8 @@ fun saveTests() {
         repeat(600) { Simulation.tick(hg, 0.016f) }
         check2("hostile save ticks + UI access safe",
             Story.seasons[hg.month].isNotEmpty() &&
-                hg.villagers.all { it.x in 0f..64f && it.y in 0f..48f && it.hue in 0..359 } &&
-                hg.buildings.all { it.x in 0 until 64 && it.y in 0 until 48 })
+                hg.villagers.all { it.x in 0f..128f && it.y in 0f..96f && it.hue in 0..359 } &&
+                hg.buildings.all { it.x in 0 until 128 && it.y in 0 until 96 })
     }
 
     // (d) new game first ticks + new-format roundtrip

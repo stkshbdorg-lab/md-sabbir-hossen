@@ -40,7 +40,7 @@ private fun bridgeFlow() {
     g.tile(12,0)!!.type=TileType.WATER
     val cut=Hammer(g,Kit.CANAL,12,1)
     for (y in 2 until GameState.H) cut.panels.toggleMark(cut.marks,12 to y)
-    check("Dig a full canal by hammer",cut.press().done==47 && Simulation.findPath(g,8,10,16,10).isEmpty())
+    check("Dig a full canal by hammer",cut.press().done==GameState.H-1 && Simulation.findPath(g,8,10,16,10).isEmpty())
     g.reject("Bridge on dry ground",Kit.BRIDGE,7,8,"খাল")
     g.built126(BuildingType.HOUSE,6,6)
     g.reject("Bridge on house",Kit.BRIDGE,6,6,"ব্যবহৃত")
@@ -227,7 +227,7 @@ private fun groceryFlow() {
     check("Tier two pays 36",dailyRate(g)==36)
     val town=g.roundTrip(); val saved=town.buildingAt(8,8)!!
     check("Grocery and level persist",saved.type==BuildingType.GROCERY && town.works.level(saved)==2)
-    town.built126(BuildingType.MARKET,9,8)
+    town.built126(BuildingType.MARKET,12,8)
     Simulation.checkAchievements(town)
     check("Market worker hired for shop",Workers.hire(town,WorkerRole.MARKET).success)
     check("Paid market worker adds 12, wage 35 deducted",dailyRate(town)==48-35)

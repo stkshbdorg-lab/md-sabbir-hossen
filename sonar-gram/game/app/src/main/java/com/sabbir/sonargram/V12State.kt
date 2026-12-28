@@ -218,7 +218,7 @@ object V12 {
         while (queue.isNotEmpty()) {
             val t = queue.removeFirst()
             if ((t.type==TileType.GRASS || t.type==TileType.FERTILE || t.type==TileType.SAND) &&
-                !t.tree && !t.flooded && g.buildingAt(t.x,t.y)==null && g.works.at(t)==null && idx(t.x,t.y) !in g.v12.canals) {
+                Footprint.of(BuildingType.TENT).problem(g,t.x,t.y)==null) {
                 best=t; break
             }
             visit(t.x-1,t.y); visit(t.x+1,t.y); visit(t.x,t.y-1); visit(t.x,t.y+1)
@@ -236,7 +236,7 @@ object V12 {
     fun atShelter(g: GameState, v: Villager): Boolean {
         if (!insideHome(g,v)) return false
         val s = shelterTile(g, v) ?: return false
-        return v.x.toInt() == s.first && v.y.toInt() == s.second
+        return Land.sameLot(g,v.x.toInt(),v.y.toInt(),s.first,s.second)
     }
 
     /**
@@ -474,10 +474,7 @@ object V12 {
      * রোজ একবার: নতুন ফসলের দর, বাজারে বিক্রি, খালে পলি, ব্যাংকের
      * সুদ/কিস্তি, সোলারের আয়-সুখ, নৌকার ফেরা। Simulation.daily ডাকে।
      */
-    fun daily(g: GameState) {
-        if (g.v12.lastDailyAbs == g.dayAbs()) return
-        g.v12.lastDailyAbs = g.dayAbs()
-        g.v12.sanitise(g)
+    internal fun tradeCrops(g:GameState):Int {
         // দর: মৌসুমে সস্তা, অফ-মৌসুমে দামি, মজুদের চাপ
         val haat = Haat.today(g)
         for (c in V12Crop.values()) {
@@ -503,8 +500,17 @@ object V12 {
             if (sales > 0) {
                 g.works.wallet.credit(sales)
                 g.economy.businessIncomeMonth += sales
+                return sales
             }
         }
+        return 0
+    }
+
+    fun daily(g: GameState) {
+        if (g.v12.lastDailyAbs == g.dayAbs()) return
+        g.v12.lastDailyAbs = g.dayAbs()
+        g.v12.sanitise(g)
+        tradeCrops(g)
         // খালে পলি: বর্ষায় দ্রুত, শুকনোতে ধীরে; সেচ পাওয়া জমির কাদা/আর্দ্রতা
         val siltRate = if (g.month == 2 || g.month == 3) 4 else 1
         for (i in g.v12.canals) {

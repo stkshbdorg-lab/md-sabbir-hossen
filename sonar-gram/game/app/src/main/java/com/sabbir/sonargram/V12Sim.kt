@@ -329,7 +329,7 @@ class DisasterPrep(val g:GameState,val projects:FundProjects,val credit:CreditRe
    g.rice-=g.rice*n/100
    g.happiness=max(5,g.happiness-n/3)
    for(b in g.buildings) if(b.progress>=1) {
-    val k=b.y*64+b.x
+    val k=b.y*GameState.W+b.x
     damage[k]=min(90,(damage[k]?:0)+n)
    }
    credit.relief(); recovery=30; alert=null; steps=0
@@ -533,9 +533,9 @@ class FamilyLife(val g:GameState) {
   val r=Random(g.mapId.hashCode() xor last)
   // বয়স/অসুখ/জীবনচক্র/পরিবারের সুখ Living-ই করে — এখানে শুধু sim অংশ
   if(g.day==1) {
-   plots.keys.removeAll{g.tile(it%64,it/64)?.type!=TileType.FARM}
+   plots.keys.removeAll{g.tile(it%GameState.W,it/GameState.W)?.type!=TileType.FARM}
    if(g.families.isNotEmpty()) for(row in g.tiles) for(t in row) if(t.type==TileType.FARM) {
-    val k=t.y*64+t.x
+    val k=t.y*GameState.W+t.x
     plots.getOrPut(k){g.families[k%g.families.size].id}
    }
   }

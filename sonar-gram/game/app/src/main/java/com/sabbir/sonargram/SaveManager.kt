@@ -39,6 +39,7 @@ object SaveManager {
      *  onPause sync flush, restore, slot load, import — serialises on
      *  this lock, so two writers can never interleave on the tmp file
      *  or the rename. Tmp names are also per-thread as a second guard. */
+    private val lastRolling=mutableMapOf<File,Long>()
     private val fileWriteLock = Any()
     private data class Request(val dir: File, val game: GameState, val order: Long, val language: Lang)
     private val sequence = java.util.concurrent.atomic.AtomicLong()
@@ -108,7 +109,13 @@ object SaveManager {
         if (updateRollingBackup && target.exists()) {
             val previous = target.readBytes()
             if (previous.contentEquals(bytes)) return
-            replace(File(dir, "sonargram-save.json.bak"), previous)
+            val rolling=File(dir,"sonargram-save.json.bak")
+            if(rolling.isFile && rolling.lastModified()!=lastRolling[rolling]) {
+                val data=rolling.readBytes()
+                if(runCatching { parse(String(data,Charsets.UTF_8)) }.isFailure)
+                    replace(File(dir,"sonargram-save.bak-"+System.currentTimeMillis()+"-damaged.json"),data)
+            }
+            replace(rolling,previous); lastRolling[rolling]=rolling.lastModified()
         }
         replace(target, bytes)
     }
@@ -131,10 +138,12 @@ object SaveManager {
      * deep weather. Transient engine state (particles, velocities) is
      * deliberately not saved — it is re-derived on the first tick.
      */
+    internal fun snapshot(g:GameState)=serializeVillage(g,false)
+    internal fun projection(g:GameState)=parseVillage(snapshot(g),false).apply { applyConfig(g.config) }
     fun serialize(g: GameState): String = serializeVillage(g, includeMeta = true)
 
     private fun serializeVillage(g: GameState, includeMeta: Boolean, language: Lang? = null): String = synchronized(g) {
-        if (g.taka > 10_000_000) g.works.wallet.credit(0)
+        if (includeMeta && g.taka > 10_000_000) g.works.wallet.credit(0)
         val root = JSONObject()
         root.put("version", 4)
         root.put("mapW", GameState.W); root.put("mapH", GameState.H)
@@ -152,26 +161,29 @@ object SaveManager {
         root.put("nextVillagerId", g.nextVillagerId)
         root.put("nextFamilyId", g.nextFamilyId)
         root.put("nextLoanId", g.nextLoanId)
+        if (!includeMeta) root.put("fineTiles", FineGrid.pack(g)) else {
         val tiles = JSONArray()
         for (row in g.tiles) for (t in row) {
             val o = JSONObject()
-            o.put("t", t.type.name); o.put("c", t.crop.toDouble())
-            o.put("ck", t.cropKind.name); o.put("fish", t.fish.toDouble())
-            o.put("tree", t.tree); o.put("seed", t.treeSeed); o.put("h", t.height.toDouble())
+            o.put("t", t.type.name); if(t.crop != -1f) o.put("c", t.crop)
+            o.put("ck", t.cropKind.name); if(t.fish != -1f) o.put("fish", t.fish)
+            if(t.tree) o.put("tree", true); if(t.treeSeed!=0) o.put("seed", t.treeSeed); o.put("h", t.height)
             // C: কাদা/উর্বরতা/ভাঙন/গাছের বৃদ্ধি/ফল (optional, পুরনো সেভে নেই)
             if (t.type == TileType.FARM) {
                 o.put("weeds",t.weeds.toDouble()); o.put("moisture",t.moisture.toDouble()); o.put("compost",t.compost.toDouble())
             }
-            o.put("mud", t.mud.toDouble()); o.put("fert", t.fertility.toDouble())
-            o.put("ero", t.erosion.toDouble()); o.put("tg", t.treeGrowth.toDouble())
-            o.put("tfruit", t.fruit.toDouble())
+            if(t.mud!=0f) o.put("mud", t.mud); o.put("fert", t.fertility)
+            if(t.erosion!=0f) o.put("ero", t.erosion); if(t.treeGrowth!=1f) o.put("tg", t.treeGrowth)
+            if(t.fruit!=0f) o.put("tfruit", t.fruit)
             tiles.put(o)
         }
         root.put("tiles", tiles)
+        }
         val bs = JSONArray()
         for (b in g.buildings) {
             val o = JSONObject()
             o.put("type", b.type.name); o.put("x", b.x); o.put("y", b.y)
+            if(b.legacy) o.put("legacyLot",true)
             o.put("p", b.progress.toDouble()); o.put("seed", b.seed); bs.put(o)
         }
         root.put("buildings", bs)
@@ -436,6 +448,8 @@ object SaveManager {
         root.toString()
     }
 
+    private val tileTypes=TileType.entries.associateBy { it.name }
+    private val cropKinds=CropKind.entries.associateBy { it.name }
     /** Read an enum stored either by name (v3+) or ordinal (v1/v2 saves). */
     private inline fun <reified T : Enum<T>> enumValue(v: Any?, default: T): T {
         val values = enumValues<T>()
@@ -457,6 +471,27 @@ object SaveManager {
         return files.sortedByDescending { it.lastModified() }
     }
 
+    data class Backup(val file:File,val changed:Long,val crc:String,val village:String,val map:String,
+        val date:Int,val people:Int,val money:String,val buildings:Int,val valid:Boolean)
+    fun previews(ctx:Context):List<Backup> = listBackups(ctx).map { f ->
+        try {
+            val raw=f.readBytes(); val s=parse(String(raw,Charsets.UTF_8))
+            Backup(f,f.lastModified(),Wire.crc(raw),s.charName,s.mapId,s.dayAbs(),s.population,s.works.wallet.balance().toString(),s.buildings.size,true)
+        } catch(_:Throwable) { Backup(f,f.lastModified(),"","","",0,0,"",0,false) }
+    }
+    fun restoreChosen(ctx:Context,b:Backup,current:GameState?):GameState? {
+        if(!b.valid) return null
+        val now=current?.let { serialize(it).toByteArray() }
+        return synchronized(fileWriteLock) {
+            runCatching {
+                require(b.file in listBackups(ctx))
+                val raw=b.file.readBytes(); require(Wire.crc(raw)==b.crc)
+                val text=String(raw,Charsets.UTF_8); val s=parse(text)
+                if(now!=null) replace(File(ctx.filesDir,"sonargram-save.bak-"+System.currentTimeMillis()+"-current.json"),now)
+                install(ctx,text); s
+            }.getOrNull()
+        }
+    }
     fun hasBackup(ctx: Context): Boolean = listBackups(ctx).isNotEmpty()
 
     /**
@@ -471,7 +506,7 @@ object SaveManager {
                 it.isFile && it.name.startsWith("sonargram-save.bak-") &&
                     it.name.contains("-pre-restore")
             }?.sortedByDescending { it.lastModified() } ?: return
-            for (old in copies.drop(keep.coerceIn(0, 20))) {
+            for (old in copies.filter { runCatching { parse(it.readText()) }.isSuccess }.drop(keep.coerceIn(0, 20))) {
                 try { old.delete() } catch (e: Throwable) { /* best effort */ }
             }
         } catch (e: Throwable) { /* cleanup must never break restore/load */ }
@@ -711,7 +746,7 @@ object SaveManager {
             if (active == null) require(w.site == -1 && w.effort == 0f)
             else {
                 require(active == role && w.site >= 0 && g.tile(w.destX,w.destY)!=null)
-                require(kotlin.math.abs(w.destX-w.site%GameState.W)+kotlin.math.abs(w.destY-w.site/GameState.W)<=1)
+                require(w.task==WorkerTask.SELL && g.buildingAt(w.site%GameState.W,w.site/GameState.W)?.distance(w.destX,w.destY)==1 || kotlin.math.abs(w.destX-w.site%GameState.W)+kotlin.math.abs(w.destY-w.site/GameState.W)<=1)
                 if (x.toInt()!=w.destX || y.toInt()!=w.destY) {
                     w.path = Simulation.findPath(g,x.toInt(),y.toInt(),w.destX,w.destY)
                     if (w.path.isEmpty()) w.stop(WorkerTask.BLOCKED)
@@ -729,8 +764,8 @@ object SaveManager {
         }
     }
 
-    private fun parseVillage(text: String, topLevel: Boolean): GameState {
-        val root = JSONObject(text)
+    private fun parseVillage(text:String,topLevel:Boolean)=parseObject(JSONObject(text),topLevel)
+    private fun parseObject(root:JSONObject,topLevel:Boolean):GameState {
         require(root.optInt("version",1) in 1..4) { "Unsupported save version" }
         // Missing optional blocks are legacy saves. Present but unreadable blocks
         // must not be overwritten by a subsequent autosave with default values.
@@ -766,25 +801,31 @@ object SaveManager {
         g.nextVillagerId = root.optInt("nextVillagerId", 1).coerceIn(1, 1_000_000)
         g.nextFamilyId = root.optInt("nextFamilyId", 1).coerceIn(1, 1_000_000)
         g.nextLoanId = root.optInt("nextLoanId", 1).coerceIn(1, 1_000_000)
-        val tiles = root.getJSONArray("tiles")
+        val tiles = if(root.has("fineTiles")) JSONArray() else root.getJSONArray("tiles")
         val saveW = root.optInt("mapW", GameState.OLD_W)
         val saveH = root.optInt("mapH", GameState.OLD_H)
         var offsetX = 0; var offsetY = 0
-        if (saveW == GameState.W && saveH == GameState.H) {
-            require(tiles.length() == GameState.W * GameState.H) { "Incomplete map" }
+        val coarse=saveW==64 && saveH==48
+        if(root.has("fineTiles")) {
+            require(saveW==GameState.W && saveH==GameState.H && !root.has("tiles"))
+            FineGrid.unpack(g,root.getString("fineTiles"))
+        } else if (coarse || saveW == GameState.W && saveH == GameState.H) {
+            if(coarse) { FineGrid.migrate(root,saveW,saveH); g.migrated=true }
+            require(tiles.length() == saveW * saveH) { "Incomplete map" }
             var i = 0
             for (row in g.tiles) for (t in row) {
+                if(coarse && (t.x%2!=0 || t.y%2!=0)) continue
                 val o = tiles.getJSONObject(i++)
                 require(!o.isNull("t")) { "Missing terrain" }
-                t.type = enumValue(o.opt("t"), TileType.WATER)
+                t.type = tileTypes[o.opt("t") as? String] ?: enumValue(o.opt("t"), TileType.WATER)
                 t.crop = finite(o.optDouble("c", -1.0), -1f).coerceIn(-1f, 1f)
-                t.cropKind = enumValue(o.opt("ck"), CropKind.RICE)
+                t.cropKind = cropKinds[o.opt("ck") as? String] ?: enumValue(o.opt("ck"), CropKind.RICE)
                 t.weeds = finite(o.optDouble("weeds",0.0),0f).coerceIn(0f,1f)
                 t.moisture = finite(o.optDouble("moisture",.65),.65f).coerceIn(0f,1f)
                 t.compost = finite(o.optDouble("compost",.3),.3f).coerceIn(0f,1f)
                 t.fish = finite(o.optDouble("fish", -1.0), -1f).coerceIn(-1f, 1f)
                 t.tree = o.optBoolean("tree", false); t.treeSeed = o.optInt("seed", 0)
-                t.height = finite(o.optDouble("h", 0.0), 0f).coerceIn(-5f, 30f)
+                t.height = finite(o.optDouble("h", 0.0), 0f).coerceIn(-64f, 64f)
                 // C ক্ষেত্র: পুরনো সেভে না থাকলে ধরন অনুযায়ী ডিফল্ট
                 t.mud = finite(o.optDouble("mud", 0.0), 0f).coerceIn(0f, 1f)
                 t.fertility = finite(o.optDouble("fert",
@@ -793,6 +834,7 @@ object SaveManager {
                 t.erosion = finite(o.optDouble("ero", 0.0), 0f).coerceIn(0f, 1.2f)
                 t.treeGrowth = finite(o.optDouble("tg", 1.0), 1f).coerceIn(0f, 1f)
                 t.fruit = finite(o.optDouble("tfruit", 0.0), 0f).coerceIn(0f, 1f)
+                if(coarse) FineGrid.expand(g,t)
             }
         } else {
             // Old smaller-map save: centre the old village on the bigger char,
@@ -815,8 +857,8 @@ object SaveManager {
                 ))
             }
             g.loadOldMap(ow, oh, old)
-            val (dx, dy) = g.migrationOffset(ow, oh)
-            offsetX = dx; offsetY = dy
+            if(ow<=64 && oh<=48) FineGrid.migrate(root,ow,oh)
+            else { offsetX=(GameState.W-ow)/2; offsetY=(GameState.H-oh)/2 }
         }
         val bs = root.optJSONArray("buildings") ?: JSONArray()
         for (j in 0 until bs.length()) {
@@ -824,7 +866,7 @@ object SaveManager {
             val bx = o.optInt("x", -1) + offsetX
             val by = o.optInt("y", -1) + offsetY
             if (bx !in 0 until GameState.W || by !in 0 until GameState.H) continue
-            if (g.buildingAt(bx, by) != null) continue
+            if (g.buildingAt(bx, by)?.let { it.x==bx && it.y==by }==true) continue
             // A named type in a tier record can disambiguate an unknown building enum.
             val rawType = o.opt("type")
             val type = if (rawType is String && BuildingType.values().none { it.name.equals(rawType,true) }) {
@@ -832,7 +874,7 @@ object SaveManager {
                 val recovered = root.optString("worksV11","").substringAfter(prefix,"").substringBefore(',')
                 enumValue(recovered,BuildingType.HOUSE)
             } else enumValue(rawType,BuildingType.HOUSE)
-            g.buildings.add(Building(type, bx, by).apply {
+            g.buildings.add(Building(type, bx, by,g.migrated || o.optBoolean("legacyLot",false)).apply {
                 progress = finite(o.optDouble("p", 1.0), 1f).coerceIn(0f, 1f)
                 seed = o.optInt("seed", 0)
             })
@@ -951,7 +993,7 @@ object SaveManager {
             if (bx >= 0 && by >= 0 && g.tile(bx.toInt(),by.toInt())?.type==TileType.WATER) {
                 g.riverBoat.x = bx; g.riverBoat.y = by
                 g.boatDocked = g.buildings.any { it.type==BuildingType.GHAT && it.progress>=1f &&
-                    kotlin.math.abs(it.x-bx.toInt())+kotlin.math.abs(it.y-by.toInt())==1 }
+                    it.distance(bx.toInt(),by.toInt())==1 }
             }
         }
         if (root.has("voyages")) g.voyages.restore(root.getJSONObject("voyages"))
@@ -965,11 +1007,19 @@ object SaveManager {
             val boat = root.getJSONObject("canalBoat")
             val path = boat.getJSONArray("route")
             require(path.length() <= GameState.W*GameState.H)
-            g.canalBoat.restore(g,IntArray(path.length()) { path.get(it).toString().toInt() },
+            var route=IntArray(path.length()) { path.get(it).toString().toInt() }
+            if(g.migrated && route.size>1 && route.last() in 0 until GameState.W*GameState.H && !g.canalBoat.landing(g,route.last())) {
+                // On a north/west bank the old landing is now two cells away.
+                val end=route.last()
+                for(next in intArrayOf(end+1,end+GameState.W)) if(next !in route && g.canalBoat.wet(g,next) && g.canalBoat.landing(g,next)) {
+                    route+=next; break
+                }
+            }
+            g.canalBoat.restore(g,route,
                 boat.savedInt("leg",-1),boat.getDouble("progress").toFloat(),boat.savedInt("payout",-1))
             require(boat.savedInt("cargo",-1)==g.canalBoat.cargo)
         }
-        Land.rescueAll(g)
+        Land.rescueAll(g,keepPosition=true)
         if (root.has("sim1")) {
             val raw = root.getString("sim1")
             require(raw.isNotEmpty() && SimSave.decode(g,raw)) { "Invalid simulation data" }
@@ -999,16 +1049,16 @@ object SaveManager {
                 while (keys.hasNext()) {
                     val id = keys.next()
                     if (id == g.mapId) continue
-                    val raw = maps.opt(id)?.toString() ?: "null"
+                    val raw = maps.opt(id)
                     try {
                         require(maps.optJSONObject(id) != null && Maps.CATALOG.any { it.id == id })
-                        val village = parseVillage(raw, topLevel = false)
+                        val village = parseObject(raw as JSONObject, topLevel = false)
                         village.mapId = id
                         g.otherVillages[id] = village
                         g.brokenVillages.remove(id)
                         g.ownedMaps.add(id)
                     } catch (e: Throwable) {
-                        g.brokenVillages[id] = raw
+                        g.brokenVillages[id] = raw.toString()
                         g.ownedMaps.add(id)
                     }
                 }

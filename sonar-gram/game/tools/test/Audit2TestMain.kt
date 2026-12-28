@@ -312,7 +312,7 @@ private fun auditMatrix() {
         field.month=kind.bestMonths.first(); field.v12.tileCrop[V12.idx(3,3)]=kind; t.crop=.99999f
         repeat(3){ Simulation.tick(field,1f/60) }
         check("$kind ripens at 60Hz and yields once",t.crop==1f && field.use(Kit.HARVEST).success &&
-            !field.use(Kit.HARVEST).success && field.v12.stock(kind)==kind.yieldAmt && field.harvested==1)
+            !field.use(Kit.HARVEST).success && field.v12.stock(kind)==kotlin.math.floor(kind.yieldAmt*1.06+0.5).toInt() && field.harvested==1)
     }
     for (kind in CropKind.values()) {
         val field=meadow(); val t=field.tile(3,3)!!; t.type=TileType.FARM; t.fertility=.5f
@@ -420,10 +420,10 @@ private fun auditYearAndRiver() {
         check("river boat stays in water around "+map.id,wet)
     }
     val dock=GameState().apply { mapId="dweep_char"; generate() }
-    val bank=dock.tiles[24].last { it.type!=TileType.WATER }
+    val bank=dock.tiles[48].last { it.type!=TileType.WATER }
     val pier=dock.built(BuildingType.GHAT,bank.x,bank.y)
     dock.boatAngle=0f
-    repeat(80) { Simulation.tick(dock,.25f) }
+    repeat(160) { Simulation.tick(dock,.25f) }
     val (x,y)=Simulation.boatPos(dock)
     check("docked boat actually alongside jetty",dock.boatDocked && dock.tile(x.toInt(),y.toInt())?.type==TileType.WATER &&
         kotlin.math.hypot(x-pier.x-.5f,y-pier.y-.5f)<1.6f)

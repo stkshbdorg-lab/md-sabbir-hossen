@@ -1,10 +1,28 @@
-# সোনার গ্রাম / Sonar Gram — v1.2.8
+# সোনার গ্রাম / Sonar Gram — v1.2.9
 অফলাইন গ্রাম সিমুলেশন গেম (Kotlin, কাস্টম Canvas ইঞ্জিন)।
 বাংলা/English, প্রধান/বিরতি মেনু, প্রোফাইল, সেটিংস, সেভ স্লট,
-টিউটোরিয়াল, দৈনিক পুরস্কার, মানচিত্র, ক্রেডিট — অফলাইনে খেলুন। অনলাইনে শুধু খেলার সেটিংস হালনাগাদ হয়।
-স্থানীয় ডিবাগ বিল্ড — ./build-apk.sh 1.2.8 24  →  ~/workspace/your_files/sonar-gram-game/sonar-gram-v1.2.8.apk
+টিউটোরিয়াল, দৈনিক পুরস্কার, মানচিত্র, ক্রেডিট — অফলাইনে খেলুন। অনলাইনে খেলার সেটিংস ও প্রকাশিত স্কোর তালিকা হালনাগাদ হয়।
+স্থানীয় ডিবাগ বিল্ড — ./build-apk.sh 1.2.9 25  →  ~/workspace/your_files/sonar-gram-game/sonar-gram-v1.2.9.apk
 লজিক+সেভ টেস্ট: tools/test/run-tests.sh
 বিস্তারিত: docs/ARCHITECTURE.md
+## ১.২.৯ · versionCode 25
+
+**বিরতি → গ্রাম খাতা** খুলে সাত দিনের আয়-ব্যয়, ফসলপঞ্জি, পরিবারবৃক্ষ, উৎসব, গ্রামের অবস্থা, তারিখসহ ব্যাকআপ, প্রকাশিত স্কোর ও বন্ধুর গ্রাম পাবেন। কোনো গ্রামবাসীকে ছুঁয়ে ⓘ থেকে তাঁর পরিবার দেখা যায়। গ্রামের অবস্থা একই মেনু থেকে বন্ধ করুন। উৎসবের দিনে লক্ষ্য পূরণ করে উৎসবপঞ্জি থেকে পুরস্কার নিন।
+
+১২৮×৯৬ মানচিত্রে প্রতি পুরোনো ঘরের জায়গায় ২×২ ছোট টাইল। পুরোনো স্থাপনা তাদের আগের জমি রাখে। নতুন বাজার ৫×৫, ঘর ৩×৩। হাতুড়ি চাপার আগে সবুজ বা লাল চিহ্ন, খরচ ও বাধার কারণ দেখুন। পুরোনো গ্রামে যাওয়ার আগে সেভ রপ্তানি করে রাখলে আলাদা কপি থাকবে।
+
+**Pause → Village desk** opens the forecast, seed guide, families, festival rewards, map conditions, dated backups, leaderboard and visits. Tap a resident and choose Info → Family tree. The conditions layer shows the number of shoppers, canal silt percentages and reasons for blockages. Open a visit file or paste a VIS9 code, pan and pinch, then use Return or Android Back. Your village stays paused. Visits contain an anonymised map snapshot. Score codes include population, reputation, cash and unlocks. Checksums detect accidental edits. They do not authenticate scores or players. Publication is manual. Deploy sonar-gram/leaderboard.json alongside config.json or set the optional HTTPS leaderboardUrl in the remote config. The example row is illustrative.
+
+### বিল্ড ও পরীক্ষা
+
+JDK 17, Kotlin 1.9 বা সমতুল্য কম্পাইলার, Android SDK platform 34 ও build-tools 34.0.0 স্থানীয় স্ক্রিপ্টে ব্যবহৃত হয়। Gradle প্রকল্পের compileSdk 36। গ্রাফিক্স ও আবহ তৈরিতে Python 3, NumPy, SciPy, Pillow দরকার। সোর্স প্যাকেজে কম্পাইলার, সইয়ের চাবি ও তৈরি হওয়া বড় ছবি/শব্দ নেই। স্ক্রিপ্টে চাবির পাসওয়ার্ড রাখবেন না। সোর্স প্যাকেজের স্ক্রিপ্টে apksigner প্রয়োজনমতো টার্মিনালে তা চাইবে।
+
+    python3 tools/village_assets.py
+    ./tools/test/run-tests.sh
+    ./build-apk.sh 1.2.9 25
+
+The test and manual build scripts regenerate missing assets. Run the generator once before a separate Gradle build. The source archive supports kotlinc on PATH. Supply the signing file locally for a signed manual build. The test harness needs no key. A matching update signature requires the original signer.
+
 **গল্পের জার্নাল → ম্যাপের গল্প** খুলে বর্তমান অধ্যায়, কাজের হিসাব ও আগের পাতাগুলো পড়ুন। নয়টি গ্রামে ছয়টি করে অধ্যায়। সংলাপে পথ বেছে নিলে পরের কাজ ও সমাপ্তি বদলাবে। শেষ পাতাটি পড়ে বন্ধ করলে একবার বিশেষ পুরস্কার মিলবে।
 
 **Story Journal → Map story** shows the active goal and pages you can reread. Each of the nine villages has six chapters. Choose a route in dialogue to change a task and the ending. Dismiss the final page to collect its one-time reward.
@@ -43,9 +61,9 @@ At **1×**, one real minute advances an hour. A full day takes 24 minutes, or 8 
 
 With a jetty, open **Menu → Market → Boat** to trade three units at a time with three neighbours. Sign one agreement for automatic export attempts on days 5 and 20. Check freight, buying and selling quotes, monsoon risk and the effect of a market worker. **Warehouse** shows the last 16 transactions and lifetime cash totals for each village. Stock received is valued separately.
 
-## ১.২.৬ প্রকাশের উপকরণ
+## ১.২.৯ প্রকাশের উপকরণ
 
-[স্টোরের প্রস্তুতি](store/RELEASE.md) · [দুই ভাষায় বিবরণ](store/LISTING.md) · [১.২.৬-এর পূর্ণ প্রতিবেদন](GPT-V126-REPORT.md) · [আগের অডিট](GPT-AUDIT2-REPORT.md)
+[স্টোরের প্রস্তুতি](store/RELEASE.md) · [দুই ভাষায় বিবরণ](store/LISTING.md) · [১.২.৯-এর পূর্ণ প্রতিবেদন](GPT-V129-REPORT.md)
 
 দৈনিক ৫–৫০, মূল লক্ষ্য পূরণে ২৫, অর্জনে ১০, পঞ্জিকার উৎসবে ১৫, রপ্তানির টাকা নিয়ে নৌকা ফিরলে ৫ টোকেন। ডেটা ফোনে থাকে। অন্য ফোনে নেওয়ার জন্য সেভ রপ্তানি করে রাখুন।
 

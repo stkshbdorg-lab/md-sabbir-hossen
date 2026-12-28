@@ -34,7 +34,8 @@ class Canvas(val width:Int,val height:Int) {
     fun restore() { depth-- }
     fun restoreToCount(count:Int) { depth=count }
     fun drawText(s:String,x:Float,y:Float,p:Paint) { labels[s]=x to y }
-    fun drawRoundRect(l:Float,t:Float,r:Float,b:Float,x:Float,y:Float,p:Paint) {}
+    val roundColors=mutableListOf<Int>()
+    fun drawRoundRect(l:Float,t:Float,r:Float,b:Float,x:Float,y:Float,p:Paint) { roundColors.add(p.color) }
     fun drawRect(l:Float,t:Float,r:Float,b:Float,p:Paint) { lastFill=p.color }
 }
 class LightingColorFilter(mul:Int,add:Int)
@@ -55,3 +56,4 @@ class Path {
     fun quadTo(x:Float,y:Float,u:Float,v:Float) {}
     fun cubicTo(x:Float,y:Float,u:Float,v:Float,a:Float,b:Float) {}
 }
+class Rect { fun set(l:Int,t:Int,r:Int,b:Int) {} }

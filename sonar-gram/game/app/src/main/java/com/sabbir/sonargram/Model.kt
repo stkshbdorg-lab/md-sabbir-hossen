@@ -69,7 +69,8 @@ class Animal(val kind: AnimalKind, var x: Float, var y: Float, val homeX: Int, v
     var ageDays: Int = 0 // grows with the village; next parts: breeding/milk yield
 }
 
-class Building(val type: BuildingType, val x: Int, val y: Int) {
+class Building(val type: BuildingType, val x: Int, val y: Int, val legacy:Boolean=false) {
+    val area = if(legacy) Footprint.OLD else Footprint.of(type)
     var progress: Float = 0f       // construction 0..1
     var seed: Int = 0
 }
@@ -469,9 +470,10 @@ class GameState {
         workers.forEach { it.baseWage = value.wage(it.role) }
         Economy.syncPrices(this)
     }
-    companion object { const val W = 64; const val H = 48; const val OLD_W = 40; const val OLD_H = 30 }
+    companion object { const val W = 128; const val H = 96; const val OLD_W = 40; const val OLD_H = 30 }
     val tiles: Array<Array<Tile>> = Array(H) { y -> Array(W) { x -> Tile(TileType.WATER, x, y) } }
-    val buildings = mutableListOf<Building>()
+    private val sites=Sites()
+    val buildings:MutableList<Building> = sites
     val villagers = mutableListOf<Villager>()
     internal val lifeMemories = mutableListOf<LifeStories.Memory>()
     val animals = mutableListOf<Animal>()
@@ -484,6 +486,8 @@ class GameState {
     var taka = 1500; var rice = 40; var wood = 120; var population = 0
     var veg = 0; var mustard = 0; var fishStock = 0; var fruit = 0
     var pondLevel = 0.75f // C: পুকুরের পানির মাত্রা 0..1.3 (বৃষ্টি/খরায় বদলায়)
+    internal val floodCells=ArrayList<Tile>()
+
     var terrainDirty = true // C: spill-height (বন্যার পথ) আবার হিসাব লাগবে
     // market prices (taka per unit), fluctuate daily
     var ricePrice = CropKind.RICE.basePrice; var vegPrice = CropKind.VEG.basePrice
@@ -576,7 +580,7 @@ class GameState {
     // ---- transient engine state (never saved) ----
     val particles = ParticleSystem()
     var boatVx = 0f; var boatVy = 0f; var boatPrevX = 0f; var boatPrevY = 0f
-    var viewCentreX = 32f; var viewCentreY = 24f
+    var viewCentreX = 64f; var viewCentreY = 48f
     var viewTilesW = 18f; var viewTilesH = 12f
 
     // ---- v4 helper API for the next build parts ----
@@ -675,13 +679,7 @@ class GameState {
     }
 
     fun tile(x: Int, y: Int): Tile? = if (x in 0 until W && y in 0 until H) tiles[y][x] else null
-    fun buildingAt(x: Int, y: Int): Building? {
-        for (i in buildings.indices) {
-            val b = buildings[i]
-            if (b.x == x && b.y == y) return b
-        }
-        return null
-    }
+    fun buildingAt(x:Int,y:Int):Building? = sites.at(x,y)
     fun countBuilt(t: BuildingType) = buildings.count { it.type == t && it.progress >= 1f }
     fun farmTiles() = tiles.flatMap { it.asList() }.filter { it.type == TileType.FARM }
     fun sownTiles() = farmTiles().count { it.crop >= 0f }
@@ -690,7 +688,7 @@ class GameState {
     fun generate(seed: Long = mapDef().seed) {
         val def = mapDef()
         val rnd = Random(seed)
-        // Organic island (64x48): sum of radial blobs with noisy edge, river all around
+        // Organic island (128x96): sum of radial blobs with noisy edge, river all around
         val blobs = listOf(
             Triple(32f, 24f, 18.5f), Triple(21f, 17f, 10f), Triple(43f, 19f, 11f),
             Triple(25f, 32f, 9.5f), Triple(40f, 32f, 10f), Triple(32f, 14f, 8f),
@@ -700,7 +698,7 @@ class GameState {
             val t = tiles[y][x]
             var field = -99f
             for ((cx, cy, r) in blobs) {
-                val d = sqrt((x - cx).pow(2) + (y - cy).pow(2))
+                val d = sqrt((x*.5f - cx).pow(2) + (y*.5f - cy).pow(2))
                 field = max(field, r * def.blobScale - d)
             }
             val noise = sin(x * 1.7f + seed % 7) * cos(y * 1.3f) * 0.9f + rnd.nextFloat() * 0.7f
@@ -716,27 +714,27 @@ class GameState {
                 TileType.FERTILE -> 0.82f; TileType.GRASS -> 0.5f
                 TileType.SAND -> 0.25f; else -> 0.4f
             }
-            if ((t.type == TileType.GRASS || t.type == TileType.FERTILE) && rnd.nextFloat() < def.treeProb) {
+            if ((t.type == TileType.GRASS || t.type == TileType.FERTILE) && rnd.nextFloat() < def.treeProb*.25f) {
                 t.tree = true; t.treeSeed = rnd.nextInt(10000); t.treeGrowth = 1f
             }
         }
         // Ponds: two organic ponds (south-west big, north-east small)
         for (y in 0 until H) for (x in 0 until W) {
-            val d1 = sqrt((x - 22f).pow(2) + ((y - 31f) * 1.25f).pow(2))
-            val d2 = sqrt((x - 44f).pow(2) + ((y - 16f) * 1.3f).pow(2))
+            val d1 = sqrt((x*.5f - 22f).pow(2) + ((y*.5f - 31f) * 1.25f).pow(2))
+            val d2 = sqrt((x*.5f - 44f).pow(2) + ((y*.5f - 16f) * 1.3f).pow(2))
             if (d1 < (3.6f + sin(x * 2.1f) * 0.4f) * def.pondScale ||
                 d2 < (2.4f + cos(y * 1.9f) * 0.3f) * def.pondScale) {
                 tiles[y][x].type = TileType.POND; tiles[y][x].tree = false; tiles[y][x].height = -1f
             }
         }
         // Landing tents near the centre + a dirt path
-        placeStarter(BuildingType.TENT, 31, 23); placeStarter(BuildingType.TENT, 33, 23)
-        placeStarter(BuildingType.TENT, 32, 25)
-        for (x in 28..36) tile(x, 24)?.let { if (it.type != TileType.POND) { it.type = TileType.ROAD; it.tree = false } }
+        placeStarter(BuildingType.TENT, 62, 46); placeStarter(BuildingType.TENT, 66, 46)
+        placeStarter(BuildingType.TENT, 64, 50)
+        for (x in 56..73) tile(x, 48)?.let { if (it.type != TileType.POND) { it.type = TileType.ROAD; it.tree = false } }
         val names = listOf("রহিম", "করিমা", "জসিম", "ফাতেমা", "আলম", "নূরজাহান", "সেলিম", "রোজিনা")
         val ages = listOf(62, 55, 34, 30, 28, 26, 24, 22) // বুড়ো রহিম সবার বড়ো
         names.forEachIndexed { i, n ->
-            villagers.add(Villager(30.5f + i * 0.7f, 24.5f + (i % 2) * 0.6f, n, (i * 47) % 360)
+            villagers.add(Villager(61f + i * 1.4f, 48.5f, n, (i * 47) % 360)
                 .apply { age = ages[i]; prevX = x; prevY = y })
         }
         population = villagers.size
@@ -747,25 +745,27 @@ class GameState {
     data class OldTile(val type: TileType, val crop: Float, val tree: Boolean,
                        val treeSeed: Int, val height: Float)
 
-    /** Migrate an old 40x30 save onto the new 64x48 char: old village is centred,
+    /** Migrate an old 40x30 save onto the new 128x96 char: old village is centred,
      *  new land grows around it. Buildings/villagers are offset by the caller. */
     fun loadOldMap(oldW: Int, oldH: Int, old: List<OldTile>) {
         generate()
         buildings.clear(); villagers.clear(); animals.clear()
-        val dx = (W - oldW) / 2; val dy = (H - oldH) / 2
+        val scale=if(oldW<=64 && oldH<=48) 2 else 1
+        val dx = (W/scale - oldW) / 2; val dy = (H/scale - oldH) / 2
         var i = 0
         for (oy in 0 until oldH) for (ox in 0 until oldW) {
             if (i >= old.size) break
             val o = old[i++]
-            val t = tile(ox + dx, oy + dy) ?: continue
+            val t = tile((ox + dx)*scale, (oy + dy)*scale) ?: continue
             t.type = o.type; t.crop = o.crop; t.cropKind = CropKind.RICE
             t.tree = o.tree; t.treeSeed = o.treeSeed; t.height = o.height; t.fish = -1f
+            if(scale==2) FineGrid.expand(this,t)
         }
         migrated = true
     }
     fun migrationOffset(oldW: Int, oldH: Int) = (W - oldW) / 2 to (H - oldH) / 2
     private fun placeStarter(type: BuildingType, x: Int, y: Int) {
-        tile(x, y)?.let { it.type = TileType.GRASS; it.tree = false }
+        Footprint.of(type).cells(x,y) { u,v -> tile(u,v)?.let { it.type = TileType.GRASS; it.tree = false } }
         buildings.add(Building(type, x, y).apply { progress = 1f; seed = x * 31 + y })
     }
 }

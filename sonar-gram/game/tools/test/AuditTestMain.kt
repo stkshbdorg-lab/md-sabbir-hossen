@@ -109,9 +109,9 @@ fun auditTests() {
     repeat(80) { Simulation.tick(g,.1f) }
     check("animals return in daytime rain",cow.x.toInt()==6 && cow.y.toInt()==4)
     val island=GameState()
-    island.tile(1,2)!!.type=TileType.GRASS
+for(x in 0..1) for(y in 2..3) island.tile(x,y)!!.type=TileType.GRASS
     for (y in 2..5) island.tile(3,y)!!.type=TileType.ROAD
-    island.tile(3,6)!!.type=TileType.GRASS
+for(x in 3..4) for(y in 6..7) island.tile(x,y)!!.type=TileType.GRASS
     check("nearest reachable relief tent",V12.ensureEmergencyTent(island,Villager(3.5f,2.5f,"রবি",2))==3 to 6)
     val edge=field(); edge.month=2; edge.waterLevel=1f
     val bank=edge.tile(2,2)!!; bank.erosion=1f; edge.tile(1,2)!!.type=TileType.WATER

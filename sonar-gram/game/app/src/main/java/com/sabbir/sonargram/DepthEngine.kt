@@ -80,7 +80,10 @@ class DepthEngine(appearance: BuildingAppearance = object : BuildingAppearance {
             ink.resetOpaque()
             sky.air(g,w.toFloat(),h.toFloat(),left,top)
             ink.push(-left*tile,-top*tile,tile*.01f)
-            if(selected!=null && g.tile(selected.first,selected.second)!=null) selection(selected.first,selected.second,tile)
+            if(selected!=null && g.tile(selected.first,selected.second)!=null) {
+                val b=g.buildingAt(selected.first,selected.second)
+                if(b!=null) b.area.cells(b.x,b.y) { x,y -> selection(x,y,tile) } else selection(selected.first,selected.second,tile)
+            }
             if(tile>=27f) for(y in y0..y1) for(x in x0..x1) {
                 val t = g.tiles[y][x]
                 if (ripe(t) && (!ripe(g.tile(x-1,y)) && !ripe(g.tile(x,y-1)) ||
@@ -125,7 +128,8 @@ class DepthEngine(appearance: BuildingAppearance = object : BuildingAppearance {
     private fun collect(g: GameState) {
         for(i in g.buildings.indices) {
             val b = g.buildings[i]
-            if(b.type!=BuildingType.ROAD && visible(b.x+.5f,b.y+.92f)) queue.add(HOME,b,b.x+.5f,b.y+.92f)
+            if(b.type!=BuildingType.ROAD && b.x<=left+span+1 && b.x+b.area.w>=left-1 && b.y<=top+rows+2 && b.y+b.area.h>=top-1)
+                queue.add(HOME,b,b.x+b.area.w*.5f,b.y+b.area.h-.13f)
         }
         for(i in g.villagers.indices) person(g.villagers[i])
         for(i in g.guests.indices) person(g.guests[i])
@@ -156,6 +160,7 @@ class DepthEngine(appearance: BuildingAppearance = object : BuildingAppearance {
                 val scale = if(kind==CROP || kind==WORK) 1f else .968f+distance*.047f+z*.064f
                 val drift = (x-left-span*.5f)*z*1.8f/max(1f,span*.5f)
                 push(100*x+drift,100*y-z*6,scale)
+                if(obj is Building) push(0f,0f,obj.area.w*.96f,obj.area.h*(if(obj.type==BuildingType.MOSQUE) .81f else .96f))
                 if(shadows) {
                     if(!wet) shadow(kind,obj,z)
                     val below = g.tile(floor(x).toInt(),floor(y).toInt()+1)?.type
@@ -172,6 +177,7 @@ class DepthEngine(appearance: BuildingAppearance = object : BuildingAppearance {
                     FLOAT -> living.flotsam(obj as Floater)
                     WORK -> feature(g,obj as Tile)
                 }
+                if(obj is Building) pop()
                 pop()
             }
         }

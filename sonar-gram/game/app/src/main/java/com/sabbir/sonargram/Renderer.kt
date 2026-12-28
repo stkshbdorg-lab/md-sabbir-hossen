@@ -19,6 +19,21 @@ object Renderer {
     private val engine = DepthEngine()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var prepared = false
+    private var map = -1
+    fun release() { engine.ground.release(); map=-1 }
+    fun load(context:android.content.Context,g:GameState) {
+        val index=Maps.CATALOG.indexOf(g.mapDef())
+        if(index==map) return
+        release(); map=index
+        try {
+            val data=Habitat.texture({context.assets.open(it)},index) ?: return
+            val opts=android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds=true }
+            android.graphics.BitmapFactory.decodeByteArray(data,0,data.size,opts)
+            if(opts.outWidth!=512 || opts.outHeight!=512) return
+            opts.inJustDecodeBounds=false; opts.inSampleSize=Habitat.SAMPLE
+            engine.ground.texture=android.graphics.BitmapFactory.decodeByteArray(data,0,data.size,opts)?.takeIf { it.allocationByteCount<=Habitat.SOIL_BYTES }
+        } catch(_:Exception) { release(); map=index } catch(_:OutOfMemoryError) { release(); map=index }
+    }
 
     /** গ্রাফিক্স মান বাধ্য করা: -1 = অটো (settings অনুযায়ী), 0/1/2 = নিম্ন/মাঝারি/উচ্চ। */
     var qualityOverride: Int

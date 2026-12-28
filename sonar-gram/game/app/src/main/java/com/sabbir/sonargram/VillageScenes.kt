@@ -114,7 +114,7 @@ internal object VillageScenes {
     }
     private fun approach(g:GameState,v:Villager,x:Int,y:Int,offset:Int=0):Boolean {
         val dest=Living.walkableNear(g,x,y,v.id+offset) ?: return false
-        if (maxOf(abs(dest.first-x),abs(dest.second-y))>1) return false
+        if ((g.buildingAt(x,y)?.distance(dest.first,dest.second) ?: maxOf(abs(dest.first-x),abs(dest.second-y)))>1) return false
         v.destX=dest.first; v.destY=dest.second
         v.path=Simulation.findPath(g,v.x.toInt(),v.y.toInt(),v.destX,v.destY)
         return v.path.isNotEmpty() || at(v)

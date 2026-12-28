@@ -16,7 +16,11 @@
 
 যেখানে কাজ করতে চান, আগে চিহ্ন দিন। হাতুড়ি বোতাম চাপলেই কাজ হবে। দুই আঙুলে কাছে থেকে দেখুন বা সরে এসে পুরো গ্রামের দিকে তাকান।
 
-বাংলা ও ইংরেজিতে খেলুন। অ্যাকাউন্ট বা বিজ্ঞাপন নেই। ইন্টারনেট অনুমতি শুধু GitHub থেকে খেলার সেটিংস আনার জন্য। খেলোয়াড়ের নাম, সেভ বা ব্যক্তিগত ইনপুট পাঠানো হয় না। পুরো গেম অফলাইনে চলে। ফোন বদলানোর আগে সেভ রপ্তানি করে রাখুন।
+বাংলা ও ইংরেজিতে খেলুন। অ্যাকাউন্ট বা বিজ্ঞাপন নেই। ইন্টারনেট অনুমতি শুধু GitHub থেকে খেলার সেটিংস ও স্কোর তালিকা আনার জন্য। খেলোয়াড়ের নাম, সেভ বা ব্যক্তিগত ইনপুট পাঠানো হয় না। পুরো গেম অফলাইনে চলে। ফোন বদলানোর আগে সেভ রপ্তানি করে রাখুন।
+
+## ১.২.৯ সংস্করণে নতুন
+
+ছোট টাইল, ভবনভেদে আলাদা জায়গা, ঋতুর শব্দ ও উৎসব। গ্রাম খাতায় সাত দিনের হিসাব, বীজের পরামর্শ, পরিবারবৃক্ষ, খালের অবস্থা, ব্যাকআপ ও স্কোর দেখুন। কোড দিয়ে বন্ধুর গ্রাম ঘুরুন।
 
 ## ১.২.৮ সংস্করণে নতুন
 
@@ -44,7 +48,11 @@ A new island has risen from the river. Will you build homes first or strengthen 
 
 Mark a site, review the cost and tap the hammer to act. Pinch to watch the harvest up close or zoom out to survey the whole village.
 
-Play in Bengali or English without ads or an account. Internet permission is used only to fetch gameplay settings from GitHub. The game sends no player names, saves or personal input. The full game works offline. Export your save before changing devices.
+Play in Bengali or English without ads or an account. Internet permission is used only to fetch gameplay settings and the public leaderboard from GitHub. The game sends no player names, saves or personal input. The full game works offline. Export your save before changing devices.
+
+## What’s new in 1.2.9
+
+Build on finer plots, hear the seasons and join six new festivals. Open the village desk for a seven-day forecast, sowing advice, family trees, canal conditions, dated backups and scores. Visit a friend’s village by code.
 
 ## What’s new in 1.2.8
 

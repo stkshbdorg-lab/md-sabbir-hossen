@@ -89,7 +89,8 @@ object Nature {
         val monsoon = g.month == 2 || g.month == 3
         val spawnChance = dt * if (monsoon) 0.10f else 0.035f
         if (rnd.nextFloat() < spawnChance) spawnFloater(g, rnd)
-        for (f in g.floaters.toList()) {
+        for (i in g.floaters.lastIndex downTo 0) {
+            val f=g.floaters[i]
             f.age += dt
             val tile = g.tile(f.x.toInt(), f.y.toInt())
             if (tile == null || f.age > 900f) { g.floaters.remove(f); continue }
@@ -168,7 +169,9 @@ object Nature {
             val t = g.tiles[y][x]
             if (t.type == TileType.WATER) {
                 dist[idx(x, y)] = -1f
-                queue.add(-1f to idx(x, y))
+                if(g.tile(x-1,y)?.type?.let { it!=TileType.WATER }==true || g.tile(x+1,y)?.type?.let { it!=TileType.WATER }==true ||
+                    g.tile(x,y-1)?.type?.let { it!=TileType.WATER }==true || g.tile(x,y+1)?.type?.let { it!=TileType.WATER }==true)
+                    queue.add(-1f to idx(x, y))
             }
         }
         val dirs = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
@@ -180,6 +183,7 @@ object Nature {
                 val nx = x + dx; val ny = y + dy
                 if (nx !in 0 until GameState.W || ny !in 0 until GameState.H) continue
                 val nt = g.tiles[ny][nx]
+                if (dist[idx(nx,ny)]<=d+.0001f) continue
                 val nd = max(d, effHeight(nt))
                 if (nd < dist[idx(nx, ny)] - 0.0001f) {
                     dist[idx(nx, ny)] = nd
@@ -187,8 +191,13 @@ object Nature {
                 }
             }
         }
-        for (y in 0 until GameState.H) for (x in 0 until GameState.W)
-            g.tiles[y][x].spillHeight = dist[idx(x, y)]
+        // Topology stage. Only cells reachable below maximum water level can change on a tick.
+        g.floodCells.clear()
+        for(row in g.tiles) for(t in row) {
+            t.spillHeight=dist[idx(t.x,t.y)]
+
+            if(t.flooded || t.wasFlooded || t.floodDepth!=0f || t.type!=TileType.WATER && t.spillHeight<=1.8f) g.floodCells.add(t)
+        }
         g.terrainDirty = false
     }
 
@@ -199,7 +208,8 @@ object Nature {
     fun updateFlood(g: GameState) {
         if (g.terrainDirty) computeSpillHeights(g)
         val level = g.waterLevel * 0.9f
-        for (row in g.tiles) for (t in row) {
+        for(i in g.floodCells.indices) {
+            val t=g.floodCells[i]
             val floodable = t.type == TileType.GRASS || t.type == TileType.FERTILE ||
                 t.type == TileType.FARM || t.type == TileType.SAND ||
                 t.type == TileType.ROAD
@@ -222,8 +232,10 @@ object Nature {
         g.tiles.sumOf { row -> row.count { it.flooded } }
 
     /** ভবনের টাইল ডুবেছে কি না (সতর্কতার জন্য)। */
-    fun buildingFlooded(g: GameState, b: Building): Boolean =
-        g.tile(b.x, b.y)?.flooded == true
+    fun buildingFlooded(g: GameState, b: Building): Boolean {
+        b.area.cells(b.x,b.y) { x,y -> if(g.tile(x,y)?.flooded==true) return true }
+        return false
+    }
 
     // ------------------------------------------------------------ কাদা
 

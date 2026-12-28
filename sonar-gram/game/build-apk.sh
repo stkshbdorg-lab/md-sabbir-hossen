@@ -15,13 +15,10 @@ BT="$ANDROID_HOME/build-tools/34.0.0"
 AJAR="$ANDROID_HOME/platforms/android-34/android.jar"
 KOTLINC="$PWD/tools/k19/kotlinc/bin/kotlinc"
 STDLIB="$PWD/tools/k19/kotlinc/lib/kotlin-stdlib.jar"
-if [ ! -x "$KOTLINC" ]; then
-  KOTLINC="$(command -v kotlinc)"
-  STDLIB="$(dirname "$(dirname "$(readlink -f "$KOTLINC")")")/lib/kotlin-stdlib.jar"
-fi
 OUT="$PWD/build/manual"; GEN="$OUT/gen"; CLASSES="$OUT/classes"; DEX="$OUT/dex"
-VERSION_NAME="${1:-1.2.8}"; VERSION_CODE="${2:-24}"
+VERSION_NAME="${1:-1.2.9}"; VERSION_CODE="${2:-25}"
 rm -rf "$OUT"; mkdir -p "$GEN" "$CLASSES" "$DEX"
+OPENBLAS_NUM_THREADS=1 python3 tools/village_assets.py
 echo "== aapt2 =="
 # Standalone aapt2 needs the package supplied by the Gradle namespace in release builds.
 sed 's/<manifest /<manifest package="com.sabbir.sonargram" /' app/src/main/AndroidManifest.xml > "$OUT/AndroidManifest.xml"
@@ -42,7 +39,7 @@ cd "$DEX" && "$JAVA_HOME/bin/jar" uf "$OUT/app-unaligned.apk" classes.dex && cd 
 
 mkdir -p "$HOME/workspace/your_files/sonar-gram-game"
 APK="$HOME/workspace/your_files/sonar-gram-game/sonar-gram-v$VERSION_NAME.apk"
-"$BT/apksigner" sign --ks debug.keystore \
+"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
   --out "$APK" "$OUT/app-aligned.apk"
 "$BT/apksigner" verify "$APK"
 ls -lh "$APK"

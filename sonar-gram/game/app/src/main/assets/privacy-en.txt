@@ -1,9 +1,9 @@
 Sonar Gram • MD Sabbir Hossen • 28 December 2026
 
-The complete game works offline. If you have a connection, the game requests gameplay settings from GitHub at startup. GitHub can see your IP address and standard request headers. The game sends no player or village names, save files, or other personal input. There are no accounts, ads, tracking, or analytics.
+The complete game works offline. If you have a connection, the game requests gameplay settings and the public leaderboard from GitHub at startup. GitHub can see your IP address and standard request headers. The game sends no player or village names, save files, or other personal input. There are no accounts, ads, tracking, or analytics.
 
 Village and player names, progress, reward dates, preferences and backups are saved on your device. You can use a nickname. A local log may record errors for troubleshooting. Vibration provides tap feedback.
 
-When you export a save, a file containing names and progress goes to the destination you choose. If you choose a cloud service, its own terms apply. Import reads the file you select.
+When you export a save, a file containing names and progress goes to the destination you choose. If you choose a cloud service, its own terms apply. Import reads the file you select. When you choose to share a visit, the map snapshot omits personal names and your wallet. A score code includes map ID, population, reputation, cash and achievement count.
 
 Clear app storage in Android settings or uninstall to remove local data. Delete exported copies separately. For questions, use the developer contact on the Google Play listing for Sonar Gram.

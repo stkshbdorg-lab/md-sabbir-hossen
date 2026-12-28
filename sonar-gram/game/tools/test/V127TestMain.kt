@@ -227,7 +227,7 @@ private fun crewTests(cfg: RemoteConfig) {
     t.crop=1f; repeat(200) { Workers.tick(plot,.1f) }
     check("v127 five workers reap and resow one plot once",plot.harvested==1 && t.crop==0f && plot.workers.sumOf { it.xp }==25)
     val pet=crew(); repeat(5) { require(Workers.hire(pet,WorkerRole.FARM).success) }
-    pet.animals.add(Animal(AnimalKind.COW,33.5f,23.5f,33,23))
+    pet.animals.add(Animal(AnimalKind.COW,31.5f,23.5f,31,23))
     repeat(200) { Workers.tick(pet,.1f) }
     check("v127 five handlers collect one cow once",pet.animals.single().collectedDay==pet.dayAbs() && pet.workers.sumOf { it.xp }==5)
     val market=crew(); repeat(5) { require(Workers.hire(market,WorkerRole.MARKET).success) }
@@ -239,7 +239,7 @@ market.fruit=0; Economy.updatePrices(market)
     repeat(500) { Workers.tick(market,.1f) }
     check("v127 five sellers respect protected rice and exact proceeds",market.rice==30 && market.taka==money+11*rate)
     val xp=crew(); Workers.hire(xp,WorkerRole.FIELD)
-    repeat(6) { xp.tile(30+it,24)!!.apply { type=TileType.FARM; crop=1f } }
+    repeat(6) { xp.tile(30+it,20)!!.apply { type=TileType.FARM; crop=1f } }
     repeat(1000) { if (xp.harvested<6) Workers.tick(xp,.1f) }
     val worker=xp.workers.single()
     check("v127 six completed jobs earn first level from zero",xp.harvested==6 && worker.level==2 && worker.xp==30 && worker.nextLevelXp==30 && worker.wage==54 && worker.workSpeed>1f && "লেভেল" in xp.message)

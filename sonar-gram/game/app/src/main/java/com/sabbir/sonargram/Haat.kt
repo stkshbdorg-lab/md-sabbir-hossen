@@ -19,8 +19,9 @@ internal object Haat {
         else -> "প্রতি রবিবার হাট বসে। বাজার বানিয়ে আশপাশের পথ খোলা রাখুন।"
     }
     private fun approach(g: GameState,b: Building,i: Int): Tile? {
-        val j = if (i<4) i else i+1
-        val t = g.tile(b.x+j%3-1,b.y+j/3-1)
+        val dx=when(i%4){0->-1; 1->b.area.w; else->if(i<4) 0 else b.area.w-1}
+        val dy=when(i%4){2->-1; 3->b.area.h; else->if(i<4) 0 else b.area.h-1}
+        val t=g.tile(b.x+dx,b.y+dy)
         return if (Land.walkable(g,t)) t else null
     }
     fun footfall(g: GameState): Int {
@@ -46,7 +47,7 @@ internal object Haat {
             if (minute < 480+i*2 || minute >= 960+i*4 || g.guests.any { it.haatSlot==i }) continue
             if (!first && (minute-480-i*2)%17!=0) continue
             val t = approach(g,b,i) ?: continue
-            val start = Living.walkableNear(g,b.x+5*(t.x-b.x),b.y+5*(t.y-b.y),i) ?: continue
+            val start = Living.walkableNear(g,t.x+4*(t.x-b.x-b.area.w/2).coerceIn(-1,1),t.y+4*(t.y-b.y-b.area.h/2).coerceIn(-1,1),i) ?: continue
             val path = Simulation.findPath(g,start.first,start.second,t.x,t.y)
             if (path.isEmpty()) continue
             g.guests.add(Guest(start.first+.5f,start.second+.5f,names[i],i*43,GuestKind.TRADER,1,-1).apply {

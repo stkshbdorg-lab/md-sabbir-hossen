@@ -224,16 +224,16 @@ private fun workerSaves126() {
 }
 
 private fun waterRoutes126() {
-    val g=meadow126().withResident()
+    val g=meadow126().apply { buildings.clear(); complete(BuildingType.TENT,27,25); taka=25000 }.withResident()
     val v=g.villagers.single(); v.job="কৃষক"; v.speed=1.2f
     val child=Villager(29.5f,22.5f,"শিশু",4).apply { age=8; id=2 }; g.villagers.add(child)
     val guest=Guest(29.5f,22.5f,"মেহমান",2,GuestKind.TRADER,3,v.familyId); g.guests.add(guest)
     val a=Animal(AnimalKind.GOAT,29.5f,25.5f,37,25); g.animals.add(a)
-    g.complete(BuildingType.BARN,37,25); g.complete(BuildingType.MARKET,36,24); g.complete(BuildingType.SCHOOL,36,21)
+    g.complete(BuildingType.BARN,37,25); g.complete(BuildingType.MARKET,40,24); g.complete(BuildingType.SCHOOL,36,18)
     val farm=g.tile(37,23)!!.apply { type=TileType.FARM; crop=1f }
     g.tile(32,0)!!.type=TileType.WATER
     for (y in 1 until GameState.H) V12.digCanal(g,32,y)
-    verifyWorker("connected canal dug down the whole map",g.v12.canals.size==47 && g.tile(32,24)!!.type==TileType.GRASS)
+    verifyWorker("connected canal dug down the whole map",g.v12.canals.size==GameState.H-1 && g.tile(32,24)!!.type==TileType.GRASS)
     val worker=g.hireWorker(WorkerRole.FIELD)
     verifyWorker("Dijkstra and home cannot cross trench",Simulation.findPath(g,29,24,35,24).isEmpty() &&
         V12.pathHome(g,29,24,36,24).isEmpty() && !Simulation.walkable(g,32,23))
@@ -253,7 +253,7 @@ private fun waterRoutes126() {
     fun viaBridge(path: List<Pair<Int,Int>>) = path.filter { it.first==32 }==listOf(32 to 24)
     verifyWorker("only bridge in both routes",viaBridge(Simulation.findPath(g,29,24,35,24)) && viaBridge(V12.pathHome(g,29,24,37,25)))
     val restored=g.reload126()
-    verifyWorker("bridge and canal overlay survive together",restored.v12.canals.size==47 && viaBridge(Simulation.findPath(restored,29,24,35,24)))
+    verifyWorker("bridge and canal overlay survive together",restored.v12.canals.size==GameState.H-1 && viaBridge(Simulation.findPath(restored,29,24,35,24)))
     var animalCross=false; var workerCross=false; var dry=true; var occupiedRefused=false
     // Keep the return-home schedule fixed so a wandering visitor cannot
     // occupy the deck just as the second (unoccupied) removal is tested.
@@ -266,7 +266,7 @@ private fun waterRoutes126() {
     }
     verifyWorker("live animal and worker take bridge",animalCross && workerCross && dry && a.x>32 && worker.x>32 && g.harvested==1)
     verifyWorker("occupied bridge refuses removal",occupiedRefused)
-    verifyWorker("remove only deck, leave irrigation canal",g.use126(Kit.REMOVE,32,24) && !Simulation.walkable(g,32,24) && g.v12.canals.size==47)
+    verifyWorker("remove only deck, leave irrigation canal",g.use126(Kit.REMOVE,32,24) && !Simulation.walkable(g,32,24) && g.v12.canals.size==GameState.H-1)
     g.step(100)
     verifyWorker("demolition leaves opposite bank isolated",worker.x>32 && a.x>32)
 

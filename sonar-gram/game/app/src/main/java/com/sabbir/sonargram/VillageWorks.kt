@@ -228,7 +228,7 @@ class VillageWorks(val g: GameState) {
             Job.REPAIR -> { completed(checkNotNull(fresh.b)); ErosionPhysics.repair(t); fixed[i] = g.dayAbs() }
             Job.LEVEL -> t.height = flatHeight(t)
             Job.POND -> { g.v12.flowDirty = true; t.type = TileType.POND; t.height = -1f; t.floodDepth = 0f; t.wasFlooded = false }
-            Job.UPGRADE -> { completed(checkNotNull(fresh.b)); tier[i] = (o.level+1).toByte(); fixed[i] = g.dayAbs() }
+            Job.UPGRADE -> { completed(checkNotNull(fresh.b)); tier[id(fresh.b)] = (o.level+1).toByte(); fixed[id(fresh.b)] = g.dayAbs() }
             else -> feature[i] = o.job
         }
         g.terrainDirty = true

@@ -143,7 +143,7 @@ private fun haatTests126() {
     } && fair.works.groceryBase()==40 && plain.works.groceryBase()==24 && fair.taka>plain.taka)
     verify("haat higher vegetable and jute prices",fair.vegPrice>plain.vegPrice && fair.v12.price(V12Crop.JUTE)>plain.v12.price(V12Crop.JUTE))
     verify("haat shop imports cheaper",Economy.shopPrice(fair,ShopItem.CLOTH)==108 && Economy.shopPrice(plain,ShopItem.CLOTH)==120)
-    val closed=town(7); closed.tiles[23][31].type=TileType.WATER
+    val closed=town(7); closed.tiles[24][31].type=TileType.WATER
     verify("footfall changes when one entrance floods",Haat.footfall(closed)==7 && closed.works.groceryBase()==38)
     for (s in listOf(plain,fair)) { s.dayFraction=.375f; Simulation.tick(s,.1f) }
     val crowd=fair.guests.filter { it.haatSlot>=0 }; val starts=crowd.map { it.x to it.y }

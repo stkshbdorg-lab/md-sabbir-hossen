@@ -51,7 +51,7 @@ object VillageSnapshot {
 }
 
 class VillageAudio(context: Context) : AutoCloseable {
-    private val player = AudioPlayer { TrackOutput() }
+    private val player = AudioPlayer({ context.assets.open(it) }) { TrackOutput() }
     private val focus = GameFocus(context,player)
     private var seed = 0L
     private var last: AudioWorld? = null

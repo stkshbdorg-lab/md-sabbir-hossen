@@ -5,13 +5,13 @@ fun main() {
     val land = g.tiles.flatMap { it.asList() }.count { it.type != TileType.WATER }
     val pond = g.tiles.flatMap { it.asList() }.count { it.type == TileType.POND }
     println("land=$land pond=$pond villagers=${g.villagers.size} buildings=${g.buildings.size}")
-    check("map is 64x48", GameState.W == 64 && GameState.H == 48)
+    check("map is 128x96", GameState.W == 128 && GameState.H == 96)
     check("island land tiles > 900", land > 900)
     check("pond exists", pond > 5)
     check("starter tents", g.countBuilt(BuildingType.TENT) == 3)
     // find grass tiles for houses
     val grass = g.tiles.flatMap { it.asList() }.filter {
-        (it.type == TileType.GRASS || it.type == TileType.FERTILE) && !it.tree && g.buildingAt(it.x, it.y) == null }
+        (it.type == TileType.GRASS || it.type == TileType.FERTILE) && !it.tree && it.x%6==0 && it.y%6==0 && Kit.MARKET.footprint.problem(g,it.x,it.y)==null }
     val taka0 = g.taka
     repeat(3) { i -> Simulation.applyTool(g, Tool.HOUSE, grass[i].x, grass[i].y) }
     check("3 houses placed, taka deducted", g.buildings.count { it.type == BuildingType.HOUSE } == 3 && g.taka == taka0 - 360)
@@ -21,7 +21,7 @@ fun main() {
     check("quest 1 done -> index>=1", g.questIndex >= 1)
     // farm cycle
     val farmSpots = g.tiles.flatMap { it.asList() }.filter {
-        (it.type == TileType.GRASS || it.type == TileType.FERTILE) && !it.tree && g.buildingAt(it.x, it.y) == null }
+        (it.type == TileType.GRASS || it.type == TileType.FERTILE) && !it.tree && it.x%6==0 && it.y%6==0 && Kit.MARKET.footprint.problem(g,it.x,it.y)==null }
     repeat(4) { i ->
         Simulation.applyTool(g, Tool.FARM, farmSpots[i].x, farmSpots[i].y)
         Simulation.applyTool(g, Tool.SEED, farmSpots[i].x, farmSpots[i].y)
@@ -51,7 +51,7 @@ fun main() {
         unripeMsg != null && unripeMsg.contains("৫০%"))
     // market + school + mosque
     val spots = g.tiles.flatMap { it.asList() }.filter {
-        (it.type == TileType.GRASS || it.type == TileType.FERTILE) && !it.tree && g.buildingAt(it.x, it.y) == null }
+        (it.type == TileType.GRASS || it.type == TileType.FERTILE) && !it.tree && it.x%6==0 && it.y%6==0 && Kit.MARKET.footprint.problem(g,it.x,it.y)==null }
     g.taka += 5000; g.wood += 500
     Simulation.applyTool(g, Tool.MARKET, spots[0].x, spots[0].y)
     Simulation.applyTool(g, Tool.SCHOOL, spots[1].x, spots[1].y)
@@ -62,8 +62,8 @@ fun main() {
     println("questIndex=${g.questIndex}")
     check("quests progressed to >=4", g.questIndex >= 4)
     // pathfinding across island
-    val path = Simulation.findPath(g, 28, 24, 36, 24)
-    println("path 28,24->36,24 length=${path.size}")
+    val path = Simulation.findPath(g, 56, 48, 72, 48)
+    println("path 56,48->72,48 length=${path.size}")
     check("path found", path.isNotEmpty())
     // Observe a clear workday. Comparing only the endpoints misses round trips
     // and random storms can legitimately keep the whole village indoors.
@@ -98,17 +98,17 @@ fun main() {
     // ---------- v0.2.0: migration, tool audit, new features ----------
     fun fresh(): GameState { val s = GameState(); s.generate(); s.taka = 100000; s.wood = 10000; return s }
     fun freeSpots(s: GameState) = s.tiles.flatMap { it.asList() }.filter {
-        (it.type == TileType.GRASS || it.type == TileType.FERTILE) && !it.tree && s.buildingAt(it.x, it.y) == null }
+        (it.type == TileType.GRASS || it.type == TileType.FERTILE) && !it.tree && it.x%6==0 && it.y%6==0 && Kit.MARKET.footprint.problem(s,it.x,it.y)==null }
     fun nextDay(s: GameState) { s.dayFraction = 0.999f; Simulation.tick(s, 1.5f) }
 
-    // old-save migration: 40x30 village centred on 64x48 char
+    // old-save migration: 40x30 village centred on 128x96 char
     val mig = GameState()
     val oldTiles = List(40 * 30) { i ->
         if (i == 5 * 40 + 5) GameState.OldTile(TileType.FARM, 0.5f, false, 0, 2f)
         else GameState.OldTile(TileType.GRASS, -1f, false, 0, 2f)
     }
     mig.loadOldMap(40, 30, oldTiles)
-    val migTile = mig.tile(5 + 12, 5 + 9)!!
+    val migTile = mig.tile(34,28)!!
     check("migration centres old village, crop preserved", mig.migrated &&
         migTile.type == TileType.FARM && migTile.crop == 0.5f && mig.buildings.isEmpty())
 
@@ -204,11 +204,11 @@ fun main() {
         b.animals[1].kind == AnimalKind.GOAT && b.animals[2].kind == AnimalKind.DUCK)
     // A clear daytime path isolates grazing from the separate return-in-rain tests.
     b.dayFraction=.4f; b.weather.kind=WeatherKind.CLEAR; b.weather.changeTimer=60f
-    for (dx in 1..2) b.tile(barn.x+dx,barn.y)!!.apply {
+    for (dx in 1..2) b.tile(barn.x-dx,barn.y)!!.apply {
         type=TileType.GRASS; height=3f; this.tree=false
     }
     val ax0 = b.animals[0].x; b.animals[0].wait = 0f
-    b.animals[0].tx = ax0 + 2f; b.animals[0].ty = b.animals[0].y
+    b.animals[0].tx = ax0 - 2f; b.animals[0].ty = b.animals[0].y
     repeat(20) { Simulation.tick(b, 0.25f) }
     check("animals wander", kotlin.math.abs(b.animals[0].x - ax0) > 0.3f)
     b.buildings.forEach { it.progress = 1f }
@@ -219,7 +219,7 @@ fun main() {
     val e = fresh()
     val lowTiles = e.tiles.flatMap { it.asList() }.filter {
         (it.type == TileType.SAND || it.type == TileType.GRASS) && !it.tree &&
-        e.buildingAt(it.x, it.y) == null && it.height < 0.6f }
+e.buildingAt(it.x,it.y)==null && it.height in 0.1f..0.5f && listOf(1 to 0,-1 to 0,0 to 1,0 to -1).any { (x,y)->e.tile(it.x+x,it.y+y)?.type==TileType.WATER } }
     val embSpot = lowTiles.first()
     Simulation.applyTool(e, Tool.EMBANK, embSpot.x, embSpot.y)
     e.buildings.first { it.type == BuildingType.EMBANK }.progress = 1f
@@ -260,7 +260,7 @@ fun main() {
     val bt = fresh(); val angle0 = bt.boatAngle
     repeat(10) { Simulation.tick(bt, 0.5f) }
     val (bx, by) = Simulation.boatPos(bt)
-    check("boat moves on river", bt.boatAngle != angle0 && bx in 0f..64f && by in 0f..48f)
+    check("boat moves on river", bt.boatAngle != angle0 && bx in 0f..128f && by in 0f..96f)
 
     // needs/complaints and happiness respond to facilities
     val n = fresh(); Simulation.refreshNeeds(n)
@@ -303,5 +303,6 @@ fun main() {
     canalTradeTests()
     haatWarehouseTests()
     ruralTests()
+    v129Tests()
     println("ALL TESTS PASSED")
 }

@@ -52,7 +52,7 @@ fun v121Tests() {
         catalog.isRepeatable(Kit.DEMOLISH) && catalog.isRepeatable(Kit.TREE) &&
         catalog.isRepeatable(Kit.MANGO))
     // সব টুল বারবার: ঘর পরপর দুই জায়গায় বসে, প্রতিবার খরচ কাটে
-    val houseSpots = spots.filter { g.buildingAt(it.x, it.y) == null &&
+val houseSpots = spots.filter { it.x%4==0 && it.y%4==0 && catalog.preview(Kit.HOUSE,it.x,it.y).error==null &&
         g.tile(it.x, it.y)!!.type != TileType.ROAD }.take(2)
     val taka2 = g.taka; var houses = 0
     for (t in houseSpots) {

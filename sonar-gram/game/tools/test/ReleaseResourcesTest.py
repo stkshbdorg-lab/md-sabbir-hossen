@@ -29,13 +29,13 @@ def xml(path):
     return ET.parse(res/path).getroot() if (res/path).exists() else ET.Element('missing')
 
 
-verify('v1.2.8 permission list', {p.get(android+'name') for p in manifest.findall('uses-permission')} == {'android.permission.VIBRATE', 'android.permission.INTERNET'})
+verify('v1.2.9 permission list', {p.get(android+'name') for p in manifest.findall('uses-permission')} == {'android.permission.VIBRATE', 'android.permission.INTERNET'})
 verify('local saves only', app.get(android+'allowBackup') == 'false')
 verify('launcher label', app.get(android+'label') == '@string/app_name')
 for folder, label in [('values', 'Sonar Gram'), ('values-bn', 'সোনার গ্রাম')]:
     verify(folder+' launcher name', xml(folder+'/strings.xml').findtext("string[@name='app_name']") == label)
-verify('version parity', manifest.get(android+'versionCode') == '24' and manifest.get(android+'versionName') == '1.2.8' and
-       'versionCode 24' in gradle and "versionName '1.2.8'" in gradle)
+verify('version parity', manifest.get(android+'versionCode') == '25' and manifest.get(android+'versionName') == '1.2.9' and
+       'versionCode 25' in gradle and "versionName '1.2.9'" in gradle)
 verify('platform parity', all(str(n) == manifest.find('uses-sdk').get(android+key+'SdkVersion') and
        f'{key}Sdk {n}' in gradle for key,n in [('min',24),('target',36)]) and 'compileSdk 36' in gradle)
 verify('round and normal launcher', all(app.get(android+k)=='@mipmap/ic_launcher' for k in ('icon','roundIcon')))

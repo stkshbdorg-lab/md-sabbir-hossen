@@ -6,7 +6,7 @@ fun v122Tests() {
     val g = GameState(); g.generate(); g.taka = 100000; g.wood = 10000
     val catalog = ToolCatalog(g.works)
     check("v122 version current",
-        Official.VERSION_NAME == "1.2.8" && Official.VERSION_CODE == 24)
+        Official.VERSION_NAME == "1.2.9" && Official.VERSION_CODE == 25)
     val spot = g.tiles.flatMap { it.asList() }.first {
         (it.type == TileType.GRASS || it.type == TileType.FERTILE) && !it.tree &&
             g.buildingAt(it.x, it.y) == null && !it.flooded }

@@ -16,7 +16,7 @@ class RemoteConfig private constructor(
     private val seedCostMultiplier: Float, val dailyRewardTokens: List<Int>,
     val questTokenReward: Int, val achievementTokenReward: Int, val festivalTokenReward: Int,
     val canalCostPerTile: Int, val bridgeCostTaka: Int, val bridgeCostWood: Int,
-    private val groceryDailyIncome: List<Int>
+    private val groceryDailyIncome: List<Int>, val leaderboardUrl:String
 ) {
     fun wage(role: WorkerRole) = wages[role.ordinal]
     fun seedCost(base: Int) = (base*seedCostMultiplier).roundToInt().coerceAtLeast(1)
@@ -55,14 +55,17 @@ class RemoteConfig private constructor(
             }.orEmpty()
             val w = o.optJSONObject("wages")
             return RemoteConfig(n("configVersion",1,1..Int.MAX_VALUE),
-                (o.opt("gameVersion") as? String)?.takeIf { it.matches(Regex("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}")) } ?: "1.2.7",
+                (o.opt("gameVersion") as? String)?.takeIf { it.matches(Regex("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}")) } ?: Official.VERSION_NAME,
                 message("messageBn"),message("messageEn"),
                 WorkerRole.entries.map { integer(w?.opt(it.name),it.wage,1..500) },
                 multiplier("cropGrowMultiplier"),multiplier("cropPriceMultiplier"),multiplier("seedCostMultiplier"),
                 list("dailyRewardTokens",Official.DAILY_TOKENS,0..500),
                 n("questTokenReward",25,0..500),n("achievementTokenReward",10,0..500),n("festivalTokenReward",15,0..500),
                 n("canalCostPerTile",100,1..2000),n("bridgeCostTaka",180,1..4000),n("bridgeCostWood",24,0..300),
-                list("groceryDailyIncome",listOf(24,36,48),0..350))
+                list("groceryDailyIncome",listOf(24,36,48),0..350),
+                (o.opt("leaderboardUrl") as? String)?.takeIf { raw -> raw.length<=512 && runCatching {
+                    val url=URL(raw); url.protocol=="https" && url.host.isNotBlank() && url.userInfo==null
+                }.getOrDefault(false) } ?: Scores.DEFAULT)
         }
 
         private fun parseOrNull(raw: String): RemoteConfig? = try {
@@ -142,7 +145,7 @@ class RemoteConfig private constructor(
         } catch (_: Exception) { null }
 
         /** Called from background work only. Network failures preserve the last good cache. */
-        fun refresh(dir: File, fetch: () -> String? = ::download): RemoteConfig {
+        fun refresh(dir: File, fetch: () -> String? = { download(ENDPOINT) }): RemoteConfig {
             val raw = try { fetch() } catch (_: Exception) { null }
             val config = raw?.let(::parseOrNull) ?: return cached(dir) ?: DEFAULT
             try {
@@ -167,13 +170,13 @@ class RemoteConfig private constructor(
             }
         }
 
-        private fun download(): String? {
-            val connection = URL(ENDPOINT).openConnection() as HttpURLConnection
+        internal fun download(endpoint:String): String? {
+            val connection = URL(endpoint).openConnection() as HttpURLConnection
             try {
                 connection.connectTimeout = 4000; connection.readTimeout = 4000
                 connection.instanceFollowRedirects = false
                 connection.useCaches = false
-                connection.setRequestProperty("User-Agent","SonarGram/1.2.7")
+                connection.setRequestProperty("User-Agent","SonarGram/1.2.9")
                 connection.setRequestProperty("Accept","application/json")
                 if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
                 return connection.inputStream.use(::readBounded)

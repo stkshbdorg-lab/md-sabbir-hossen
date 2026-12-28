@@ -12,14 +12,34 @@ class RiverBoat {
     private val w = GameState.W
     private fun wet(g: GameState, x: Int, y: Int) = g.tile(x,y)?.type == TileType.WATER
 
+    // A jagged shore can enclose tiny pools. Start in the outer river and
+    // choose waypoints on the same connected water as the boat.
+    private var channel:BooleanArray?=null
+    private fun waterway(g:GameState):BooleanArray {
+        channel?.let { return it }
+        val wetCells=BooleanArray(w*GameState.H); val queue=IntArray(wetCells.size)
+        var head=0; var tail=0
+        fun add(i:Int) { if(!wetCells[i] && wet(g,i%w,i/w)) { wetCells[i]=true; queue[tail++]=i } }
+        if(x.isFinite() && y.isFinite() && wet(g,x.toInt(),y.toInt())) add(y.toInt()*w+x.toInt())
+        if(tail==0) for(i in wetCells.indices) { add(i); if(tail!=0) break }
+        while(head<tail) {
+            val i=queue[head++]
+            if(i>=w) add(i-w)
+            if(i<wetCells.size-w) add(i+w)
+            if(i%w>0) add(i-1)
+            if(i%w<w-1) add(i+1)
+        }
+        channel=wetCells; return wetCells
+    }
     private fun waypoint(g: GameState): Tile? {
         val a = wrapAngle(g.boatAngle)
-        val tx = (w/2f + cos(a)*28f).toInt()
-        val ty = (GameState.H/2f + sin(a)*20.5f).toInt()
-        if (wet(g,tx,ty)) return g.tile(tx,ty)
+        val tx = (w/2f + cos(a)*56f).toInt()
+        val ty = (GameState.H/2f + sin(a)*41f).toInt()
+        val water=waterway(g)
+        if (water[ty*w+tx] && wet(g,tx,ty)) return g.tile(tx,ty)
         var best: Tile? = null
         var distance = Int.MAX_VALUE
-        for (row in g.tiles) for (t in row) if (t.type == TileType.WATER) {
+        for (row in g.tiles) for (t in row) if (t.type == TileType.WATER && water[t.y*w+t.x]) {
             val d = (tx-t.x)*(tx-t.x) + (ty-t.y)*(ty-t.y)
             if (d < distance) { best = t; distance = d }
         }
@@ -38,7 +58,7 @@ class RiverBoat {
         val start = y.toInt()*w+x.toInt()
         val path = waterPath(start, { wet(g,it%w,it/w) }) {
             val col = it%w; val row = it/w
-            if (dock != null) abs(col-dock.x)+abs(row-dock.y)==1 else col==target!!.x && row==target.y
+            if (dock != null) dock.distance(col,row)==1 else col==target!!.x && row==target.y
         } ?: return false
         for (j in 1 until path.size) route.addLast(path[j])
         return true
@@ -51,7 +71,7 @@ class RiverBoat {
         }
         val dock = g.buildings.firstOrNull { it.type==BuildingType.GHAT && it.progress>=1f }
         if (dock !== pier) { pier = dock; route.clear() }
-        val alongside = dock != null && abs(x.toInt()-dock.x)+abs(y.toInt()-dock.y)==1
+        val alongside = dock != null && dock.distance(x.toInt(),y.toInt())==1
         if (alongside && route.isEmpty()) {
             if (!g.boatDocked) Simulation.say(g,"মাঝির নৌকা ঘাটে ভিড়েছে — কেনাবেচা চলছে।")
             g.boatDocked = true
@@ -63,12 +83,12 @@ class RiverBoat {
             if (route.isEmpty()) {
                 if (dock == null || !plan(g,dock)) {
                     g.boatAngle = wrapAngle(g.boatAngle + .20f)
-                    if (!plan(g,null)) return
+                    if (!plan(g,null)) { channel=null; return }
                 }
                 if (route.isEmpty()) return
             }
             val next = route.first(); val nx = next%w; val ny = next/w
-            if (!wet(g,nx,ny)) { route.clear(); return }
+            if (!wet(g,nx,ny)) { channel=null; route.clear(); return }
             val dx = nx+.5f-x; val dy = ny+.5f-y
             val distance = hypot(dx,dy)
             val (u,v) = Nature.currentAt(g,x,y)

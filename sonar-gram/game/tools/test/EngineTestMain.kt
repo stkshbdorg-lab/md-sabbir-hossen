@@ -131,9 +131,9 @@ fun v4EngineTests() {
         }
     }
     val restored = SaveManager.restoreLatestBackup(ctx)
-    val preLeft = dir.listFiles()?.count { it.name.contains("-pre-restore") } ?: 0
+    val preLeft = SaveManager.previews(ctx).count { it.valid && it.file.name.contains("-pre-restore") }
     check4("restore works + pre-restore copies pruned to 2",
-        restored != null && preLeft == 2 &&
+        restored != null && preLeft == 2 && SaveManager.previews(ctx).any { !it.valid && it.file.readText()=="নষ্ট {{{" } &&
             File(dir, "sonargram-save.json.bak").exists())
 
     // ---------- entity system ----------

@@ -13,9 +13,16 @@ STDLIB="tools/k19/kotlinc/lib/kotlin-stdlib.jar"
 [ -f "$STDLIB" ] || STDLIB="$(dirname "$(dirname "$KOTLINC")")/lib/kotlin-stdlib.jar"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
+OPENBLAS_NUM_THREADS=1 python3 tools/village_assets.py
 python3 tools/test/ReleaseResourcesTest.py
 "$KOTLINC" -classpath tools/test/lib/json.jar -jvm-target 17 -d "$OUT/classes" \
   app/src/main/java/com/sabbir/sonargram/Model.kt \
+  app/src/main/java/com/sabbir/sonargram/Footprints.kt \
+  app/src/main/java/com/sabbir/sonargram/FineGrid.kt \
+  app/src/main/java/com/sabbir/sonargram/Habitat.kt \
+  app/src/main/java/com/sabbir/sonargram/Almanac.kt \
+  app/src/main/java/com/sabbir/sonargram/VillageConditions.kt \
+  app/src/main/java/com/sabbir/sonargram/Exchange.kt \
   app/src/main/java/com/sabbir/sonargram/VillageScenes.kt \
   app/src/main/java/com/sabbir/sonargram/Voyages.kt \
   app/src/main/java/com/sabbir/sonargram/Haat.kt \
@@ -76,6 +83,8 @@ python3 tools/test/ReleaseResourcesTest.py
   tools/test/Audit2TestMain.kt \
   tools/test/AuditTestMain.kt \
   tools/test/TestMain.kt \
+  tools/test/V129Benchmark.kt \
+  tools/test/V129TestMain.kt \
   tools/test/CanalTradeTestMain.kt \
   tools/test/RuralTestMain.kt \
   tools/test/HaatWarehouseTestMain.kt \
@@ -93,5 +102,5 @@ python3 tools/test/ReleaseResourcesTest.py
   tools/test/V128TestMain.kt \
   tools/test/V127TestMain.kt
 java -Dsonargram.test.filesDir="$OUT/files" \
-  -cp "$OUT/classes:tools/test/lib/json.jar:$STDLIB" \
+  -Xmx1200m -cp "$OUT/classes:tools/test/lib/json.jar:$STDLIB" \
   com.sabbir.sonargram.TestMainKt

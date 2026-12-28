@@ -157,7 +157,7 @@ object Simulation {
             if (a.path.isEmpty()) {
                 if (shelterTime) {
                     a.tx = a.homeX + .5f; a.ty = a.homeY + .5f
-                    if (sx == a.homeX && sy == a.homeY) continue
+                    if (sx == a.homeX && sy == a.homeY || Land.sameLot(g,sx,sy,a.homeX,a.homeY)) continue
                     a.path = V12.pathHome(g,sx,sy,a.homeX,a.homeY)
                 } else {
                     // Respect an existing grazing destination before choosing a new one.
@@ -178,7 +178,7 @@ object Simulation {
             }
             val (nx,ny) = a.path.first()
             val next = g.tile(nx,ny)
-            if (abs(nx-sx)+abs(ny-sy)>1 || !Land.safe(g,next) || !shelterTime && !walkable(g,nx,ny)) {
+            if (abs(nx-sx)+abs(ny-sy)>1 || !Land.safe(g,next) || !walkable(g,nx,ny) && !(shelterTime && a.path.size==1 && Land.sameLot(g,nx,ny,a.homeX,a.homeY))) {
                 a.path.clear(); continue
             }
             val dx = nx + .5f - a.x; val dy = ny + .5f - a.y
@@ -198,7 +198,7 @@ object Simulation {
     /** চাহিদা-সুখ (Living): খাবার/পানি/ঘর/শিক্ষা/চিকিৎসা/বিনোদন। */
     fun refreshNeeds(g: GameState) = Living.refreshNeeds(g)
 
-    private fun daily(g: GameState) {
+    internal fun tradingDay(g:GameState):Pair<Int,Int> {
         updatePrices(g)
         // Food consumption
         val eat = max(1, g.population / 4)
@@ -209,6 +209,7 @@ object Simulation {
             if (g.day % 5 == 0) say(g, "গুদাম না থাকায় কিছু ধান নষ্ট হচ্ছে। গুদাম বানালে ধান নিরাপদ থাকবে।")
         }
         VillageShops.daily(g)
+        val beforeSales=g.works.wallet.balance()
         // Market sells surplus at today's prices (warehouse doubles throughput)
         if (g.countBuilt(BuildingType.MARKET) > 0) {
             val cap = (1 + g.countBuilt(BuildingType.WAREHOUSE) +
@@ -226,12 +227,15 @@ object Simulation {
             g.works.wallet.credit(sales)
             g.economy.businessIncomeMonth += sales // করের ভিত্তি (D)
         }
+        val salesIncome=(g.works.wallet.balance()-beforeSales).toInt()
+        var farmIncome=0
         // Daily incomes: animals (milk/eggs), tea stall, ghat trade
         val animalIncome = (g.animals.sumOf { if (it.collectedDay == g.dayAbs()-1) 0 else it.kind.dailyIncome } *
             Nature.animalIncomeFactor(g)).roundToInt()
         if (animalIncome > 0) {
             val full = g.countBuilt(BuildingType.MARKET) > 0 || g.countBuilt(BuildingType.TEASTALL) > 0
-            g.works.wallet.credit(if (full) animalIncome else animalIncome / 2)
+            farmIncome=if (full) animalIncome else animalIncome / 2
+            g.works.wallet.credit(farmIncome)
         }
         val shops = g.countBuilt(BuildingType.GROCERY)
         if (shops > 0) {
@@ -249,6 +253,11 @@ object Simulation {
             val ghatIncome = 35 + if (g.economy.boatRepairDays > 0) 20 else 0
             g.works.wallet.credit(ghatIncome); g.economy.businessIncomeMonth += ghatIncome
         }
+        return salesIncome to farmIncome
+    }
+
+    private fun daily(g: GameState) {
+        tradingDay(g)
         // New family arrives if houses and food allow (ghat makes arrival likelier)
         val houses = g.countBuilt(BuildingType.HOUSE)
         val arrivalChance = if (g.countBuilt(BuildingType.GHAT) > 0) 0.8f else 0.6f
@@ -256,7 +265,7 @@ object Simulation {
             g.rice > 15 && rnd.nextFloat() < arrivalChance) {
             val names = listOf("হাসান","শারমিন","ইমরান","তানিয়া","রফিক","মর্জিনা","কামাল","সুমি","নাজমুল","হালিমা")
             val n = names[rnd.nextInt(names.size)]
-            val newcomer = Villager(32.5f, 24.5f, n, rnd.nextInt(360)).apply {
+            val newcomer = Villager(64.5f, 48.5f, n, rnd.nextInt(360)).apply {
                 id = g.nextVillagerId++; age = 22 + rnd.nextInt(25)
                 prevX = x; prevY = y
             }
@@ -449,8 +458,7 @@ object Simulation {
                 Activity.SOCIAL, Activity.PLAY, Activity.MARKET -> 2f + rnd.nextFloat() * 4f
                 else -> 3f + rnd.nextFloat() * 5f
             }
-            if (!isGuest && act in listOf(Activity.SOCIAL, Activity.PLAY,
-                    Activity.MARKET, Activity.WORK) && rnd.nextFloat() < 0.45f &&
+            if (!isGuest && (act==Activity.SOCIAL || act==Activity.PLAY || act==Activity.MARKET || act==Activity.WORK) && rnd.nextFloat() < 0.45f &&
                 v.destX >= 0) {
                 val near = Living.walkableNear(g,
                     v.destX + rnd.nextInt(-2, 3), v.destY + rnd.nextInt(-2, 3),
@@ -468,7 +476,8 @@ object Simulation {
         val tx = nx + 0.5f; val ty = ny + 0.5f
         var dx = tx - v.x; var dy = ty - v.y
         val sx = v.x.toInt(); val sy = v.y.toInt()
-        if (abs(nx-sx)+abs(ny-sy)>1 || !Land.safe(g,g.tile(nx,ny))) {
+        if (abs(nx-sx)+abs(ny-sy)>1 || !Land.safe(g,g.tile(nx,ny)) ||
+            !walkable(g,nx,ny) && !(v.path.size==1 && V12.homeAt(g,nx,ny))) {
             v.path.clear(); v.activityKey = ""; return
         }
         // Do not let repulsion cancel the final approach to a shared waypoint.
@@ -512,7 +521,8 @@ object Simulation {
             amt = amt * 13 / 10
         else if (nearby) amt = amt * 11 / 10
         if (t.fertility > .75f) amt = amt * 6 / 5
-        return amt
+        val rate=crop?.seasonFactor(g.month) ?: seasonFactor(g.month,t.cropKind)
+        return (amt*Seeds.multiplier(rate)).roundToInt().coerceAtLeast(1)
     }
 
     private fun fishYield(g: GameState) = (5f + 4f * g.pondLevel).roundToInt().coerceIn(4,12) +
@@ -598,7 +608,7 @@ object Simulation {
         val newLevel = g.gainXp(amount)
         if (newLevel > 0) {
             say(g, "লেভেল বেড়েছে! এখন লেভেল ${bnDigits(newLevel)} — সাহায্য পর্দার ম্যাপ তালিকায় নতুন ম্যাপ খুলতে পারে।")
-            Engine.festivalBurst(g, 32.5f, 23f, 48)
+            Engine.festivalBurst(g, 64.5f, 46f, 48)
         }
     }
 
@@ -726,7 +736,7 @@ object Simulation {
     /** Silent achievement checks (sparkle burst, no toast spam). */
     fun checkAchievements(g: GameState) {
         fun unlock(id: String) {
-            if (g.unlockAchievement(id)) Engine.festivalBurst(g, 32.5f, 23f, 36)
+            if (g.unlockAchievement(id)) Engine.festivalBurst(g, 64.5f, 46f, 36)
         }
         if (g.countBuilt(BuildingType.HOUSE) >= 1) unlock("first_house")
         if (g.harvested >= 1) unlock("first_harvest")
@@ -806,13 +816,13 @@ object Simulation {
                 if (!canStoreSalvage(g,t,b)) return "মজুতে কাঠ বা ফল রাখার জায়গা নেই।"
                 if (b != null) {
                     if (b.type == BuildingType.TENT) return "তাঁবু ভাঙা যাবে না, মানুষ থাকে। ঘর বানালে তাঁবু এমনিতেই কম গুরুত্বপূর্ণ হবে।"
-                    g.buildings.remove(b); g.works.clearSite(t); g.wood += b.type.wood / 2
+                    g.buildings.remove(b); g.works.clearSite(g.tiles[b.y][b.x]); g.wood += b.type.wood / 2
                     if (b.type == BuildingType.EMBANK) g.terrainDirty = true
                     if (b.type==BuildingType.MARKET || b.type==BuildingType.GHAT) g.canalBoat.checkRoute(g)
                     Living.assignHomes(g); Living.assignJobs(g)
                     if (b.type == BuildingType.BARN) {
-                        val gone = g.animals.count { it.homeX == x && it.homeY == y }
-                        g.animals.removeAll { it.homeX == x && it.homeY == y }
+                        val gone = g.animals.count { it.homeX == b.x && it.homeY == b.y }
+                        g.animals.removeAll { it.homeX == b.x && it.homeY == b.y }
                         return "গোয়াল ভেঙে ফেলা হয়েছে${if (gone > 0) ", ${bnDigits(gone)}টি পশু ছাড়া পেয়ে চলে গেছে" else ""}। কিছু কাঠ ফেরত পেয়েছ।"
                     }
                     return "${b.type.label} ভেঙে ফেলা হয়েছে, কিছু কাঠ ফেরত পেয়েছ।"
@@ -881,6 +891,7 @@ object Simulation {
         }
         if (type == BuildingType.EMBANK && t.type != TileType.SAND && t.type != TileType.GRASS && t.type != TileType.FERTILE)
             return "বাঁধ চরের কিনারার বালু বা ঘাসজমিতে দাও।"
+        Footprint.of(type).problem(g,x,y)?.let { return it }
         if (g.taka < type.cost) return "টাকা কম: ${type.label} বানাতে ${bnDigits(type.cost)} টাকা লাগবে, আছে ${bnDigits(g.taka)} টাকা। ফসল/মাছ বেচলে টাকা আসবে।"
         if (g.wood < type.wood) return "কাঠ কম: ${type.label}-এর জন্য ${bnDigits(type.wood)} কাঠ লাগবে, আছে ${bnDigits(g.wood)}। ভাঙা টুলে গাছ কাটলে কাঠ পাবে।"
         g.taka -= type.cost; g.wood -= type.wood

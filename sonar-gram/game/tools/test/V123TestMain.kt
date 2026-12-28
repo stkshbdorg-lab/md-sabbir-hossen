@@ -5,8 +5,8 @@ import kotlin.math.abs
 /** v1.2.3: zoom math — pinch/button zoom clamps and keeps the focus
  *  world point fixed; version. */
 fun v123Tests() {
-    check("v128 version 1.2.8/24",
-        Official.VERSION_NAME == "1.2.8" && Official.VERSION_CODE == 24)
+    check("v128 version 1.2.9/25",
+        Official.VERSION_NAME == "1.2.9" && Official.VERSION_CODE == 25)
     val cm = Official.CameraMath
     check("v123 zoom in grows tilePx", cm.zoomedTilePx(64f, 1.3f) > 64f)
     check("v123 zoom out shrinks tilePx", cm.zoomedTilePx(64f, 1f / 1.3f) < 64f)

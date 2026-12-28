@@ -137,7 +137,7 @@ object EntitySystem {
             a.anim = when {
                 sp > 0.05f -> AnimState.WALK
                 // v1.2: রাতে ঘুম শুধু গোয়ালে পৌঁছালে
-                night && Simulation.shelterAnimals(g) && a.x.toInt() == a.homeX && a.y.toInt() == a.homeY &&
+                night && Simulation.shelterAnimals(g) && Land.sameLot(g,a.x.toInt(),a.y.toInt(),a.homeX,a.homeY) &&
                     g.buildingAt(a.homeX,a.homeY)?.type == BuildingType.BARN -> AnimState.SLEEP
                 Simulation.shelterAnimals(g) -> AnimState.IDLE
                 else -> AnimState.GRAZE

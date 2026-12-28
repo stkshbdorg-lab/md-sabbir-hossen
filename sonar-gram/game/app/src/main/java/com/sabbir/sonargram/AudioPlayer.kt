@@ -7,7 +7,7 @@ interface StereoOutput : AutoCloseable {
 }
 
 /** Thread-safe control surface. No device calls, cache creation or joins on the UI thread. */
-class AudioPlayer(private val open: () -> StereoOutput) : AutoCloseable {
+class AudioPlayer(private val asset: ((String)->java.io.InputStream)?=null,private val open: () -> StereoOutput) : AutoCloseable {
     private data class Snapshot(val seed: Long, val world: AudioWorld, val levels: AudioLevels)
     private var state = Snapshot(0,AudioWorld(),AudioLevels(mute=true))
     private var running = false; private var closed = false; private var busy = false
@@ -57,6 +57,7 @@ class AudioPlayer(private val open: () -> StereoOutput) : AutoCloseable {
         } catch (e: Throwable) { busy = false; failed(e) }
     }
     private fun pump() {
+        val bank=asset?.let { BankStream(it) }
         var output: StereoOutput? = null
         try {
             val initial = synchronized(this) { state }
@@ -80,6 +81,7 @@ class AudioPlayer(private val open: () -> StereoOutput) : AutoCloseable {
                     }
                 }
                 mixer.render(block)
+                bank?.mix(current.world.month/2,current.levels.ambientGain()*current.levels.masterGain(),block)
                 sink.write(block,block.size)
                 if (current.levels.musicGain() == 0f && current.levels.ambientGain() == 0f && mixer.actionCount == 0) {
                     if (++quiet >= 13) break
@@ -89,6 +91,7 @@ class AudioPlayer(private val open: () -> StereoOutput) : AutoCloseable {
         } catch (t: Throwable) {
             synchronized(this) { cached = null; failed(t) }
         } finally {
+            bank?.close()
             try { output?.close() } catch (t: Throwable) { synchronized(this) { failed(t) } }
             synchronized(this) {
                 if (closed) cached = null

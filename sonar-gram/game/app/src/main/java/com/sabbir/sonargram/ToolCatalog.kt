@@ -171,6 +171,7 @@ class ToolCatalog(val works: VillageWorks) {
         if (k==Kit.CANAL_BUY || k==Kit.CANAL_SEND) return g.canalBoat.error(g,k,t)
         if (V12.idx(t.x,t.y) in g.v12.canals && k != Kit.DEMOLISH && k != Kit.REMOVE && k != Kit.SELECT)
             return tr("এখানে খাল আছে। আগে খাল সরান।","Remove the canal first.")
+        if (k.rule==Rule.BUILD) k.footprint.problem(g,t.x,t.y)?.let { return it }
         val farm = t.type==TileType.FARM
         val pond = t.type==TileType.POND
         val vacant = b==null && works.at(t)==null && V12.idx(t.x,t.y) !in g.v12.canals &&
@@ -178,7 +179,7 @@ class ToolCatalog(val works: VillageWorks) {
             (t.type==TileType.GRASS || t.type==TileType.SAND || t.type==TileType.FERTILE)
         val problem = when (k.rule) {
             Rule.BUILD,Rule.CLEAR -> when {
-                k.rule==Rule.BUILD && works.busy(t.x,t.y) -> tr("মানুষ বা পশু সরে গেলে চেষ্টা করুন।","Wait for occupants to move.")
+                
                 !vacant -> tr("খালি শুকনো ডাঙা দরকার।","Pick empty dry land.")
                 k==Kit.GHAT && !neighbour(t) -> tr("নদীর ঠিক পাশে ঘাট দিন।","Choose a river bank.")
                 k==Kit.BANKBLDG && g.level<2 -> tr("ব্যাংক বানাতে গ্রামের লেভেল ২ লাগবে, এখন লেভেল "+L10n.num(g,g.level)+"।","Village level 2 required for a bank.")

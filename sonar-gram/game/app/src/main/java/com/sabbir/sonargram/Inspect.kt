@@ -51,6 +51,22 @@ object Inspector {
     }
 
     // v1.2: English মোডে পেশা/অবস্থা/প্রাণীর নামও English (আগে বাংলা থেকে যেত)।
+    fun resident(g:GameState,v:Villager):InspectInfo {
+            val fam = g.familyOf(v)
+            return InspectInfo("🧑 ${v.name}", listOf(
+                tr(g, "ধরন: গ্রামবাসী · ${v.job}", "Type: villager · ${L10n.professionLabel(g, v.job)}"),
+                tr(g, "বয়স ${num(g, v.age)} · মন ${num(g, v.mood)}% · স্বাস্থ্য ${num(g, v.health)}%",
+                    "Age ${num(g, v.age)} · mood ${num(g, v.mood)}% · health ${num(g, v.health)}%"),
+                if (v.scene!=Scene.NONE) tr(g,v.scene.bn,v.scene.en)
+                else if (v.path.isNotEmpty() && v.activity != Activity.RETURN_HOME) tr(g,"গন্তব্যে যাচ্ছে।","Walking to destination.")
+                else if (v.sickDays > 0) tr(g, "অবস্থা: অসুস্থ (${num(g, v.sickDays)} দিন বাকি)",
+                    "State: sick (${num(g, v.sickDays)} days left)")
+                else tr(g, "অবস্থা: ${v.activity.label}", "State: ${L10n.activityLabel(g, v.activity)}"),
+                if (fam != null) tr(g, "পরিবার: ${fam.name} · জমা ${num(g, fam.savings)} টাকা",
+                    "Family: ${fam.name} · savings ${num(g, fam.savings)} taka")
+                else tr(g, "পরিবার: নেই", "Family: none")
+            ),lifeStory=LifeStories.person(g,v))
+    }
     fun describe(g: GameState, x: Int, y: Int): InspectInfo? {
         val t = g.tile(x, y) ?: return null
         g.workers.firstOrNull { it.x.toInt()==x && it.y.toInt()==y }?.let { return worker(g,it) }
@@ -71,20 +87,7 @@ object Inspector {
         // Villager / guest
         val v = g.villagers.firstOrNull { it.x.toInt() == x && it.y.toInt() == y }
         if (v != null) {
-            val fam = g.familyOf(v)
-            return InspectInfo("🧑 ${v.name}", listOf(
-                tr(g, "ধরন: গ্রামবাসী · ${v.job}", "Type: villager · ${L10n.professionLabel(g, v.job)}"),
-                tr(g, "বয়স ${num(g, v.age)} · মন ${num(g, v.mood)}% · স্বাস্থ্য ${num(g, v.health)}%",
-                    "Age ${num(g, v.age)} · mood ${num(g, v.mood)}% · health ${num(g, v.health)}%"),
-                if (v.scene!=Scene.NONE) tr(g,v.scene.bn,v.scene.en)
-                else if (v.path.isNotEmpty() && v.activity != Activity.RETURN_HOME) tr(g,"গন্তব্যে যাচ্ছে।","Walking to destination.")
-                else if (v.sickDays > 0) tr(g, "অবস্থা: অসুস্থ (${num(g, v.sickDays)} দিন বাকি)",
-                    "State: sick (${num(g, v.sickDays)} days left)")
-                else tr(g, "অবস্থা: ${v.activity.label}", "State: ${L10n.activityLabel(g, v.activity)}"),
-                if (fam != null) tr(g, "পরিবার: ${fam.name} · জমা ${num(g, fam.savings)} টাকা",
-                    "Family: ${fam.name} · savings ${num(g, fam.savings)} taka")
-                else tr(g, "পরিবার: নেই", "Family: none")
-            ),lifeStory=LifeStories.person(g,v))
+            return resident(g,v)
         }
         val guest = g.guests.firstOrNull { it.x.toInt() == x && it.y.toInt() == y }
         if (guest != null && guest.haatSlot>=0) return InspectInfo(Haat.description(g,guest.haatSlot),listOf(Haat.banner(g)),lifeStory=LifeStories.person(g,guest))

@@ -6,10 +6,25 @@ import kotlin.math.*
 
 /** Static bank and soil atlas. Fixed resolution and storage independent of zoom and clock. */
 internal class TerrainArt(private val ink: CharInk) {
-    private val px = 32
-    private val atlas = Bitmap.createBitmap(GameState.W*px,GameState.H*px,Bitmap.Config.ARGB_8888)
-    private val buffer = Canvas(atlas)
-    private val kinds = ByteArray(GameState.W*GameState.H) { -1 }
+    private val px = Habitat.PX
+    var texture:Bitmap?=null
+        set(value) { if(field!==value) { field=value; season=-1 } }
+    private val from=android.graphics.Rect()
+    private val to=android.graphics.RectF().apply { set(0f,0f,100f,100f) }
+    private companion object { const val SIDE=8; const val COLS=GameState.W/SIDE }
+    private val chunks=arrayOfNulls<Bitmap>(COLS*(GameState.H/SIDE))
+    private val fingerprints=IntArray(chunks.size)
+    var cacheBytes=0
+        private set
+    fun release() { chunks.fill(null); cacheBytes=0; texture=null; season=-1 }
+    private fun fingerprint(g:GameState,x:Int,y:Int):Int {
+        var hash=1
+        for(v in maxOf(0,y-1)..minOf(GameState.H-1,y+SIDE)) for(u in maxOf(0,x-1)..minOf(GameState.W-1,x+SIDE)) {
+            val t=g.tiles[v][u]
+            hash=31*hash+t.type.ordinal+if(t.type==TileType.ROAD) g.works.roadLevel(t)*8 else 0
+        }
+        return hash
+    }
     private var season = -1
     private var detail = -1
     // v1.2: রাতের tint-এর পরেও যেকোনো দুই ভূমির দূরত্ব >=40 (TerrainPalette টেস্ট)
@@ -29,22 +44,38 @@ internal class TerrainArt(private val ink: CharInk) {
             for(y in y0..y1) for(x in x0..x1) ground(g,g.tiles[y][x])
             return@with
         }
-        var changed = season!=light.month/2 || detail!=q
-        var n = 0
-        for(row in g.tiles) for(t in row) {
-            val k = (t.type.ordinal + if(t.type==TileType.ROAD) g.works.roadLevel(t)*8 else 0).toByte()
-            if(kinds[n]!=k) { changed = true; kinds[n] = k }; n++
+        if(season!=light.month/2 || detail!=q) {
+            fingerprints.fill(Int.MIN_VALUE); season=light.month/2; detail=q
         }
-        if(changed) {
-            val screen = c
-            atlas.eraseColor(0); attach(buffer); neutral = true
-            push(0f,0f,px/100f)
-            try {
-                for(row in g.tiles) for(t in row) ground(g,t)
-                builds++; season = light.month/2; detail = q
-            } finally { pop(); neutral = false; attach(screen) }
+        if(x0>x1 || y0>y1) return@with
+        var dirty=false
+        for(cy in y0/SIDE..y1/SIDE) for(cx in x0/SIDE..x1/SIDE) {
+            val i=cy*COLS+cx; val x=cx*SIDE; val y=cy*SIDE
+            val hash=fingerprint(g,x,y)
+            val cached=chunks[i]
+            val bitmap=cached ?: run {
+                val bytes=SIDE*SIDE*px*px*4
+                if(cacheBytes+bytes+Habitat.SOIL_BYTES>Habitat.CACHE_BYTES) null else try {
+                    Bitmap.createBitmap(SIDE*px,SIDE*px,Bitmap.Config.ARGB_8888).also { chunks[i]=it; cacheBytes+=bytes }
+                } catch(_:OutOfMemoryError) { null }
+            }
+            if(bitmap==null) {
+                for(v in y until y+SIDE) for(u in x until x+SIDE) ground(g,g.tiles[v][u])
+                continue
+            }
+            if(cached==null || fingerprints[i]!=hash) {
+                dirty=true
+                val screen=c
+                bitmap.eraseColor(0); attach(Canvas(bitmap)); neutral=true
+                push(-x*px.toFloat(),-y*px.toFloat(),px/100f)
+                try {
+                    for(v in y until y+SIDE) for(u in x until x+SIDE) ground(g,g.tiles[v][u])
+                    fingerprints[i]=hash
+                } finally { pop(); neutral=false; attach(screen) }
+            }
+            push(x*100f,y*100f); blit(bitmap,SIDE*100f,SIDE*100f); pop()
         }
-        blit(atlas,GameState.W*100f,GameState.H*100f)
+        if(dirty) builds++
     }
     private fun ground(g: GameState,t: Tile) = with(ink) {
         val k = t.type; if(k==TileType.WATER) return@with
@@ -103,8 +134,8 @@ internal class TerrainArt(private val ink: CharInk) {
         when(k) {
             TileType.ROAD -> road(left==k,up==k,right==k,down==k,seed,g.works.roadLevel(t))
             TileType.FARM -> {
-                for(i in 0..5) {
-                    val v = 8f+15*i
+                for(i in 0..7) {
+                    val v = 6f+11*i
                     arc(4f,v,52f,v-4,96f,v+4,deep,5f,126)
                     arc(5f,v+3,52f,v-1,95f,v+7,0xe5954f,2f,152)
                 }
@@ -126,6 +157,12 @@ internal class TerrainArt(private val ink: CharInk) {
             }
             else -> {
                 val lush = k==TileType.FERTILE || k==TileType.GRASS
+                if(lush && !edge) texture?.let { sheet ->
+                    val u=(x%8)*32; val v=(y%8)*32
+                    from.set(u,v,u+32,v+32); reset(); paint.alpha=if(k==TileType.GRASS) 125 else 73
+                    if(!neutral) paint.colorFilter=light.filter
+                    c.drawBitmap(sheet,from,to,paint); reset()
+                }
                 if(lush && q>0 && noise(seed+31)>.42f) {
                     val dx = noise(seed+13)*54+22; val dy = noise(seed+5)*48+25
                     push(dx,dy)
@@ -163,6 +200,7 @@ internal class TerrainArt(private val ink: CharInk) {
             trace(0x07384e,21f,62)
             trace(0x477b74,14f,81)
         }
+        if(q>0) for(j in 1..4) oval(2f-bow*.4f,17f*j+6,1.6f,3.4f,0xfff6d3,190)
         trace(color,8f,210); trace(if(pond) 0x7fab56 else 0xffdc87,3.2f,221)
         if(!pond) {
             arc(1f,6+a,-1f-bow,51f,1f,95-b,0xb9ecdc,2.7f,176)

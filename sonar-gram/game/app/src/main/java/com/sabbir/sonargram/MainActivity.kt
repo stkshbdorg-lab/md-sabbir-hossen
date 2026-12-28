@@ -279,6 +279,7 @@ class MainActivity : Activity() {
             return
         }
         when (requestCode) {
+            VillageDesk.IMPORT -> gameView.visitFile(uri)
             REQ_EXPORT -> {
                 val ok = try {
                     contentResolver.openOutputStream(uri)?.use { out ->
@@ -364,8 +365,48 @@ class GameView(ctx: Context) : View(ctx) {
     /** Real exception detail for the safety screen / next-launch dialogue,
      *  so a screenshot shows the cause instead of a generic message. */
     private var crashDetail: List<String> = emptyList()
-    private var camX = 18f; private var camY = 15f
-    private var tilePx = 64f
+    private var camX = 42f; private var camY = 36f
+    private var tilePx = 38f
+    private var centered=false
+    private fun centre() {
+        camX=GameState.W/2f-width/(2f*tilePx); camY=GameState.H/2f-height/(2f*tilePx)
+        clampCam(); centered=width>0
+    }
+    private var residentId:Int?=null
+    private var guestMap:GameState?=null
+    private var priorCamera=FloatArray(3)
+    private var conditions=VillageConditions()
+    private var showConditions=false
+    private var deskBusy=false
+    private var rows=emptyList<Scores.Entry>()
+    private val records=ctx.getSharedPreferences("village-records",Context.MODE_PRIVATE)
+    private var best=records.getLong("best",0L)
+    private fun trackBest() {
+        val current=Scores.points(g)
+        if(current>best && !saveBlocked) { best=current; records.edit().putLong("best",best).apply() }
+    }
+    private fun desk():VillageDesk {
+        trackBest()
+        return VillageDesk(context as Activity,g,saveBlocked,showConditions,{
+            showConditions=!showConditions; screen=UiScreen.NONE; invalidate()
+        },{ state ->
+            adoptState(state); saveBlocked=false; screen=UiScreen.NONE; queueSave(); invalidate()
+        },{ state ->
+            priorCamera=floatArrayOf(camX,camY,tilePx); guestMap=state; gestures.cancel()
+            tilePx=38f; centre(); villageAudio.pause(); invalidate()
+        },::queueSave,{ deskBusy=it },rows,best)
+    }
+    fun visitFile(uri:Uri) { desk().read {
+        context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
+            val buf=CharArray(4096); val data=StringBuilder()
+            while(true) { val len=reader.read(buf); if(len<0) break; require(data.length+len<=Visits.LIMIT); data.append(buf,0,len) }
+            data.toString()
+        }
+    } }
+    private fun leaveVisit() {
+        guestMap=null; camX=priorCamera[0]; camY=priorCamera[1]; tilePx=priorCamera[2]
+        lastTime=System.nanoTime(); Renderer.release(); resumeAudio(); invalidate()
+    }
     private var panels = VillagePanels(g.works) // v1.1 category tools + fold handles
     private var inspectingBoat = false
     private var inspectedWorker: Worker? = null
@@ -489,12 +530,13 @@ class GameView(ctx: Context) : View(ctx) {
         selected = null; marks.clear()
         inspectingBoat = false; inspectedWorker = null; inspectTile = null; inspectExpanded = false; inspectRectShown = false
         showTopMenu = false; showQuestPanel = false; confirmAction = null
-        camX = 18f; camY = 15f; clampCam()
+        centre(); residentId=null; conditions=VillageConditions()
         showHelp = false; showMaps = false; showEconomy = false; showJournal = false
         Simulation.updatePrices(g); Simulation.refreshNeeds(g)
     }
 
     fun onBack(): Boolean {
+        if(guestMap!=null) { leaveVisit(); return true }
         gestures.cancel(); confirmLoadSlot = -1; confirmNewGame = false
         when {
             screen == UiScreen.TUTORIAL -> { Official.skipTutorial(g); screen = UiScreen.NONE; queueSave() }
@@ -617,10 +659,14 @@ class GameView(ctx: Context) : View(ctx) {
         isFocusable = true
         val configDir = ctx.filesDir
         Thread({
+            val offline=Scores.refresh(configDir,Scores.DEFAULT) { null }
+            post { rows=offline }
             val cached = RemoteConfig.loadCached(configDir)
             post { applyDeviceConfig(cached) }
             val latest = RemoteConfig.refresh(configDir)
             post { configReady = true; applyDeviceConfig(latest) }
+            val board=Scores.refresh(configDir,latest.leaderboardUrl)
+            post { rows=board }
         }, "sonargram-config").start()
         SoundEngine.bind(g.settings)
         // Stagger first pathfinding so the first frame is not a BFS stampede.
@@ -666,8 +712,9 @@ class GameView(ctx: Context) : View(ctx) {
 
     // v1.2 VillageAudio: SoundEngine.village বাঁধা, Activity জীবনচক্রে resume/pause/close।
     private fun refreshAudio(rebind: Boolean = false) =
-        villageAudio.update(g, VillageSnapshot.levels(g.settings), rebind)
+        villageAudio.update(g, VillageSnapshot.levels(g.settings).let { if(screen==UiScreen.MAIN) it.copy(ambientOn=false,musicOn=false) else it }, rebind)
     fun resumeAudio() {
+        if(guestMap!=null) return
         SoundEngine.village = villageAudio
         SoundEngine.bind(g.settings)
         refreshAudio()
@@ -675,15 +722,16 @@ class GameView(ctx: Context) : View(ctx) {
     }
     fun pauseAudio() = villageAudio.pause()
     fun closeAudio() {
+        Renderer.release()
         if (SoundEngine.village === villageAudio) SoundEngine.village = null
         villageAudio.close()
     }
 
     /** Background save (taps/autosave). Blocked during save recovery (H1). */
-    fun queueSave() { if (!saveBlocked && !frozen) SaveManager.saveAsync(context, g) }
+    fun queueSave() { if (guestMap==null && !deskBusy && !saveBlocked && !frozen) SaveManager.saveAsync(context, g) }
     /** Synchronous flush on pause/close so nothing is lost. */
     fun saveNow() {
-        if (!saveBlocked && !frozen && !SaveManager.save(context,g)) showSaveError()
+        if (guestMap==null && !deskBusy && !saveBlocked && !frozen && !SaveManager.save(context,g)) showSaveError()
     }
     private fun showSaveError() = Simulation.say(g,if (en()) "Save failed. Check free space or export a copy."
         else "সেভ করা যায়নি। খালি জায়গা দেখুন বা সেভ রপ্তানি করুন।")
@@ -720,6 +768,15 @@ class GameView(ctx: Context) : View(ctx) {
         if (width <= 0 || height <= 0) { postInvalidateOnAnimation(); return }
         try {
             val now = System.nanoTime()
+            if(!centered) centre()
+            guestMap?.let { view ->
+                try {
+                    Renderer.load(context,view); Renderer.draw(canvas,view,camX,camY,tilePx,width,height,null)
+                    panel(canvas,10f*u,10f*u,550f*u,98f*u,0xef114632.toInt())
+                    text(canvas,g.words("← ফিরে যান · শুধু দেখার গ্রাম","← Return · Read-only visit"),28f*u,66f*u,28f,Color.WHITE,true)
+                } catch(e:Exception) { leaveVisit(); Simulation.say(g,g.words("গ্রাম দেখা যায়নি।","Unable to show village.")) }
+                return
+            }
             val previousFrame = lastTime
             val dt = finiteClamp((now - lastTime) / 1e9f, 0.016f, 0f, 0.5f)
             lastDt = dt
@@ -739,13 +796,24 @@ class GameView(ctx: Context) : View(ctx) {
             else g.messageTime = max(0f,g.messageTime - finiteClamp((now-previousFrame)/1e9f,dt,0f,1f))
             ambientTimer += dt
             if (ambientTimer > 1f) {
-                ambientTimer = 0f
+                ambientTimer = 0f; trackBest()
                 refreshAudio()
                 SoundEngine.updateAmbient(g.weather.rainIntensity, DayNight.daylight(g.dayFraction,g.month))
             }
             saveTimer += dt
             if (saveTimer > 12f) { saveTimer = 0f; if (SaveManager.writeFailed) showSaveError(); queueSave() }
+            if(screen==UiScreen.MAIN) Renderer.release() else Renderer.load(context,g)
             if (screen != UiScreen.MAIN) Renderer.draw(canvas, g, camX, camY, tilePx, width, height, selected)
+            if(!overlayOpen) {
+                conditions.draw(canvas,g,camX,camY,tilePx,showConditions)
+                val fair=Festivals.today(g)
+                if(showConditions || fair!=null) {
+                    val label=if(showConditions) g.words("বেগুনি ভিড় · সবুজ/খয়েরি পলি % · লাল বন্ধ  প পলি / শু শুকনো / বাঁ বাঁধ / ঘা ঘাট নেই","Purple crowd · Teal/brown silt % · Red blocked  S silt / D dry / B barrier / P no port")
+                        else fair!!.name.inGame(g)+g.words(" ★ বিরতি → গ্রাম খাতা → উৎসবপঞ্জি"," ★ Pause → Village desk → Festivals")
+                    panel(canvas,100*u,118*u,width-100*u,161*u,0xe1122a28.toInt())
+                    text(canvas,label,width/2f,147*u,fitSize(label,width-230*u,23f,14f),Color.WHITE,true,Paint.Align.CENTER)
+                }
+            }
             drawUi(canvas)
         } catch (e: Throwable) {
             crashDetail = CrashInfo.detailLines(e)
@@ -1294,6 +1362,13 @@ class GameView(ctx: Context) : View(ctx) {
         val ready = ghostTiles.isNotEmpty()
         panel(c, bx, by, bx + bw, by + bh,
             if (ready) 0xFFF2B705.toInt() else Color.argb(200, 40, 70, 54), 16f)
+        if(ready && (panels.ghostProblem!=null || kit.rule==Rule.BUILD)) {
+            val f=kit.footprint; val count=ghostTiles.size
+            val q=ghostTiles.first().let { ToolCatalog(g.works).preview(kit,it.first,it.second) }
+            val hint=num(f.w)+"×"+num(f.h)+" · ৳"+num(count*q.cash)+" · 🪵"+num(count*q.wood)+"  "+panels.ghostProblem.orEmpty()
+            panel(c,130*u,by-50*u,width-130*u,by-3*u,if(panels.ghostProblem==null) 0xee105436.toInt() else 0xee8d2026.toInt())
+            text(c,hint,width/2f,by-17*u,fitSize(hint,width-290*u,24f,13f),Color.WHITE,true,Paint.Align.CENTER)
+        }
         val price = when {
             ghostTiles.size == 1 -> ghostTiles.first().let { " " + panels.costAt(it.first,it.second) }
             ready && (kit == Kit.ROAD || kit == Kit.FARM || kit == Kit.CANAL) -> " · ৳" + num(ghostTiles.size * (if (kit == Kit.CANAL) g.config.canalCostPerTile else kit.cash))
@@ -1379,7 +1454,9 @@ class GameView(ctx: Context) : View(ctx) {
                 { inspectExpanded = true }))
             return
         }
+        val person=residentId?.let { g.villagerById(it) }
         val info = if (worker != null) Inspector.worker(g,worker)
+            else if(person!=null) Inspector.resident(g,person)
             else if (inspectingBoat) Inspector.canalBoat(g)
             else Inspector.describe(g, tile.first, tile.second) ?: return
         val w = min(width - 240f * u, 780f * u)
@@ -1424,6 +1501,9 @@ class GameView(ctx: Context) : View(ctx) {
             info.lifeStory?.let { story -> labels += (if (en()) "Life story" else "জীবনকথা") to {
                 onLifeStoryRequest?.invoke(story,en())
             } }
+            if(worker==null && person!=null) labels+=g.words("পরিবারবৃক্ষ","Family tree") to {
+                screen=UiScreen.PAUSE; desk().families(person.id)
+            }
             fun stage(kit: Kit,tokens: Boolean = false) {
                 panels.select(kit,tokens)
                 marks.clear(); marks.toggle(tile)
@@ -1655,6 +1735,7 @@ class GameView(ctx: Context) : View(ctx) {
             r.centerX(), r.top + 100f * u, 21f, Color.WHITE, false, Paint.Align.CENTER)
         menuColumn(c, r, listOf(
             tr("resume") to { screen = UiScreen.NONE },
+            g.words("গ্রাম খাতা","Village desk") to { desk().open() },
             tr("profile") to { screenReturn = UiScreen.PAUSE; screen = UiScreen.PROFILE },
             tr("settings") to { screenReturn = UiScreen.PAUSE; screen = UiScreen.SETTINGS },
             tr("save_slots") to { slotSummaries.clear(); confirmSaveSlot = -1; confirmLoadSlot = -1; screenReturn = UiScreen.PAUSE; screen = UiScreen.SLOTS },
@@ -2602,7 +2683,9 @@ class GameView(ctx: Context) : View(ctx) {
     }
     private var pressed = -1
     private val gestures = GameTouch(object : GameTouch.Output {
-        override fun tap(x: Float, y: Float) = handleTap(x,y)
+        override fun tap(x: Float, y: Float) {
+            if(guestMap==null) handleTap(x,y) else if(x<=550*u && y<=98*u) leaveVisit()
+        }
         override fun stroke(x: Float, y: Float) {
             val tile = if (worldOpen() && hit(x,y) == -1) tileAt(x,y) else null
             val kit = panels.selectedKit()
@@ -2617,7 +2700,7 @@ class GameView(ctx: Context) : View(ctx) {
                 max(0f,mapListContentH - (mapListBottom - mapListTop)))
         }
         override fun camera(x: Float,y: Float,dx: Float,dy: Float,scale: Float) {
-            if (worldOpen()) zoomBy(scale,x,y,dx,dy)
+            if (guestMap!=null || worldOpen()) zoomBy(scale,x,y,dx,dy)
         }
     })
 
@@ -2625,6 +2708,7 @@ class GameView(ctx: Context) : View(ctx) {
         if (frozen || width <= 0 || height <= 0) return true
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                if(guestMap!=null) { gestures.down(e.x,e.y,GameTouch.Mode.PAN,14f*u,true); return true }
                 pressed = hit(e.x,e.y)
                 val mode = when {
                     (showEconomy || showJournal || screen==UiScreen.WAREHOUSE || screen==UiScreen.WORKERS) && contentRect.contains(e.x,e.y) -> GameTouch.Mode.SCROLL
@@ -2644,7 +2728,7 @@ class GameView(ctx: Context) : View(ctx) {
                 else if (skip >= 0) gestures.pointers(e.getX(a),e.getY(a))
                 else gestures.move(e.x,e.y)
             }
-            MotionEvent.ACTION_UP -> gestures.up(e.x,e.y,e.eventTime-e.downTime,pressed == hit(e.x,e.y))
+            MotionEvent.ACTION_UP -> gestures.up(e.x,e.y,e.eventTime-e.downTime,guestMap!=null || pressed == hit(e.x,e.y))
             MotionEvent.ACTION_CANCEL -> gestures.cancel()
         }
         invalidate()
@@ -2656,23 +2740,7 @@ class GameView(ctx: Context) : View(ctx) {
         camX = finiteClamp(camX, 18f, -4f, max(-4f, GameState.W - width / tilePx + 4f))
         camY = finiteClamp(camY, 15f, -3f, max(-3f, GameState.H - height / tilePx + 3f))
     }
-    private fun onRestoreTap() {
-        if (confirmAction != "restore") {
-            confirmAction = "restore"
-            Simulation.say(g, "ব্যাকআপ ফেরত আনলে বর্তমান অবস্থা বদলে পুরনো গ্রাম আসবে (বর্তমানটারও ব্যাকআপ থাকবে)। নিশ্চিত হলে বোতামটা আবার চাপো।")
-            return
-        }
-        confirmAction = null
-        val restored = SaveManager.restoreLatestBackup(context)
-        if (restored != null) {
-            adoptState(restored); saveBlocked = false
-            Simulation.say(g, "ব্যাকআপ থেকে ${g.charName.ifEmpty { "তোমার পুরনো গ্রাম" }} ফিরে এসেছে, ${g.playerName.ifEmpty { "প্রধান" }}। এবার নিশ্চিন্তে খেলো।")
-            showHelp = false
-            queueSave()
-        } else {
-            Simulation.say(g, "ব্যাকআপটা পড়া যায়নি (${SaveManager.lastLoadError})। বর্তমান সেভে হাত দেওয়া হয়নি।")
-        }
-    }
+    private fun onRestoreTap() { desk().backups() }
 
     private fun onFreshTap() {
         if (confirmAction != "fresh") {
@@ -2767,6 +2835,7 @@ class GameView(ctx: Context) : View(ctx) {
             selected = null
         } else {
             inspectedWorker = g.workers.firstOrNull { it.x.toInt()==tile.first && it.y.toInt()==tile.second }
+            residentId=g.villagers.firstOrNull { it.x.toInt()==tile.first && it.y.toInt()==tile.second }?.id
             inspectingBoat = inspectedWorker==null && g.canalBoat.at(tile.first,tile.second)
             selected = tile; inspectTile = tile; inspectExpanded = false
             g.works.panels.show(FoldPanels.Part.DIALOG)

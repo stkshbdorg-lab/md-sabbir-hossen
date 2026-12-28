@@ -264,7 +264,15 @@ object Workers {
             }) return
             // Work on a plot or beside an animal. Approach trees, water and
             // buildings from a cardinal neighbour, never across a diagonal.
-            for (d in 0..4) {
+            val building=g.buildingAt(x,y)
+            if (building!=null && (job==WorkerTask.SELL || job==WorkerTask.IDLE)) {
+                building.area.perimeter(building.x,building.y) { u,v ->
+                    if (Simulation.walkable(g,u,v)) {
+                        val j=V12.idx(u,v); val distance=routes.distance(j)
+                        if(distance<best) { goal=j; site=index; best=distance; task=job; animal=target }
+                    }
+                }
+            } else for (d in 0..4) {
                 val dx = if (d==1) 1 else if (d==2) -1 else 0
                 val dy = if (d==3) 1 else if (d==4) -1 else 0
                 if (d==0 && !Land.walkable(g,t) || g.tile(x+dx,y+dy)==null) continue
@@ -341,7 +349,7 @@ object Workers {
      * the walk, e.g. a player harvested first or a bridge was removed. */
     private fun perform(g: GameState,w: Worker,t: Tile): WorkerTask? {
         val x = t.x; val y = t.y
-        if (abs(w.x.toInt()-x)+abs(w.y.toInt()-y)>1) return WorkerTask.BLOCKED
+        if (w.task==WorkerTask.SELL && g.buildingAt(x,y)?.distance(w.x.toInt(),w.y.toInt())!=1 || w.task!=WorkerTask.SELL && abs(w.x.toInt()-x)+abs(w.y.toInt()-y)>1) return WorkerTask.BLOCKED
         if (w.role != WorkerRole.FISH && !Land.safe(g,t)) return WorkerTask.BLOCKED
         if ((w.task==WorkerTask.CUT || w.task==WorkerTask.SOW || w.task==WorkerTask.STOCK) &&
             w.suppliesUsed >= w.dailyLimit) return WorkerTask.LIMIT
