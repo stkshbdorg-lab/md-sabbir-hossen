@@ -1,0 +1,9 @@
+<resources>
+    <style name="SonarBase" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/launch</item>
+        <item name="android:statusBarColor">@color/ic_launcher_background</item>
+        <item name="android:navigationBarColor">@color/ic_launcher_background</item>
+        <item name="android:colorAccent">#FFDA68</item>
+    </style>
+    <style name="Theme.SonarGram" parent="SonarBase"/>
+</resources>
